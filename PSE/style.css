@@ -1,0 +1,224 @@
+:root{
+  --bg:#201d19;
+  --line:#FBFEF9;
+  --panel:#2b2722;
+  --c1:#ccddaa; /* Elektronegativität */
+  --c2:#ee99aa; /* Ionisierungsenergie */
+  --c3:#6699cc; /* Metall */
+  --c4:#44bb99; /* Atomradius */
+  --c5:#aa4499; /* Halbmetall */
+  --c6:#ee8866; /* Nichtmetall */
+  --c7:#eecc66; /* Rumpfladung */
+  --panelW:17rem;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:'Open Sans',system-ui,sans-serif;
+  font-size:14px;
+  color:var(--line);
+  background:var(--bg);
+  display:flex;
+  overflow:hidden;
+  user-select:none;
+}
+
+/* ---------- Seitenleiste ---------- */
+#panel{
+  width:var(--panelW);
+  flex:0 0 auto;
+  background:var(--panel);
+  height:100%;
+  overflow-y:auto;
+  overflow-x:hidden;
+  position:relative;
+  transition:width .45s;
+}
+body.collapsed #panel{width:2.6rem}
+body.collapsed #panel .inner{opacity:0;pointer-events:none}
+#toggle{
+  position:absolute;top:.35rem;right:.55rem;
+  background:none;border:0;color:var(--line);
+  font-size:1.5rem;cursor:pointer;line-height:1;padding:.2rem;
+}
+#panel .inner{padding:3rem 1.4rem 1.5rem;width:var(--panelW);transition:opacity .3s}
+h2{font-size:1.7rem;line-height:1.75rem;font-weight:700;margin:0 0 1.4rem;text-transform:lowercase}
+h3{
+  font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  margin:1.5rem 0 .55rem;opacity:.6;
+}
+.modes{display:flex;flex-direction:column;gap:.35rem}
+.btn{
+  display:flex;align-items:center;gap:.6rem;
+  width:100%;text-align:left;
+  font:inherit;color:var(--line);
+  background:rgba(251,254,249,.05);
+  border:1px solid rgba(251,254,249,.14);
+  border-radius:4px;
+  padding:.5rem .65rem;cursor:pointer;
+  transition:background .2s,color .2s,border-color .2s;
+}
+.btn:hover{background:rgba(251,254,249,.11)}
+.btn .sw{width:.8rem;height:.8rem;border-radius:2px;flex:0 0 auto;background:var(--c)}
+.btn .key{margin-left:auto;font-size:.7rem;opacity:.45}
+.btn.active{background:var(--c);color:var(--bg);border-color:var(--c);font-weight:700}
+.btn.active .sw{background:var(--bg)}
+.btn.active .key{opacity:.6}
+
+.seg{display:flex;border:1px solid rgba(251,254,249,.14);border-radius:4px;overflow:hidden}
+.seg button{
+  flex:1;font:inherit;font-size:.82rem;color:var(--line);
+  background:rgba(251,254,249,.05);border:0;padding:.5rem .3rem;cursor:pointer;
+}
+.seg button+button{border-left:1px solid rgba(251,254,249,.14)}
+.seg button.active{background:var(--line);color:var(--bg);font-weight:700}
+
+.switch{display:flex;align-items:center;gap:.6rem;cursor:pointer;padding:.3rem 0}
+.switch input{display:none}
+.switch .knob{
+  width:2.1rem;height:1.15rem;border-radius:1rem;flex:0 0 auto;
+  background:rgba(251,254,249,.18);position:relative;transition:background .2s;
+}
+.switch .knob::after{
+  content:"";position:absolute;top:.15rem;left:.15rem;width:.85rem;height:.85rem;border-radius:50%;
+  background:var(--line);transition:transform .2s;
+}
+.switch input:checked + .knob{background:var(--c,#888)}
+.switch input:checked + .knob::after{transform:translateX(.95rem)}
+.switch .key{margin-left:auto;font-size:.7rem;opacity:.45}
+.switch.disabled{opacity:.35;pointer-events:none}
+
+#desc{font-size:.85rem;line-height:1.45;opacity:.9}
+#desc p{margin:.4rem 0}
+#info{
+  position:fixed;z-index:10;width:15.5rem;
+  background:#2b2722;border:1px solid rgba(251,254,249,.35);border-radius:6px;
+  box-shadow:0 6px 24px rgba(0,0,0,.45);
+  padding:.7rem .85rem;font-size:.82rem;line-height:1.5;
+  opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;pointer-events:none;
+}
+#info.show{opacity:1;transform:none}
+#info .big{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.3rem}
+#info .big b{font-size:1.6rem}
+#info .muted{opacity:.55}
+#info table{border-collapse:collapse;width:100%}
+#info td{padding:.05rem 0;vertical-align:top}
+#info td:last-child{text-align:right}
+.foot{font-size:.7rem;opacity:.5;line-height:1.4;margin-top:1.6rem}
+
+/* ---------- Hauptbereich ---------- */
+#main{flex:1;min-width:0;display:flex;flex-direction:column;padding:1rem 1.5rem 1rem}
+#title{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap}
+#title h1{font-size:2.6rem;font-weight:700;margin:0;text-transform:lowercase;line-height:1.1;transition:color .3s}
+#title .unit{opacity:.6;font-size:.95rem}
+#stage{flex:1;min-height:0;position:relative;margin-top:.6rem}
+#table{position:relative;margin:0 auto;transition:width .5s,height .5s}
+
+.ghead,.phead{
+  position:absolute;text-align:center;font-size:.78rem;opacity:.55;
+  transition:left .5s,top .5s,width .5s,opacity .4s;
+  line-height:1.15;
+}
+.ghead small{display:block;font-size:.66rem;opacity:.8}
+.phead{display:flex;align-items:center;justify-content:center}
+.ghead.hidden{opacity:0}
+
+.cell{
+  position:absolute;
+  border:1px solid rgba(251,254,249,.22);
+  border-radius:4px;
+  background:rgba(251,254,249,.03);
+  overflow:hidden;
+  cursor:pointer;
+  transition:left .5s,top .5s,width .5s,height .5s,opacity .4s,transform .5s,background-color .35s,border-color .35s;
+}
+.cell:hover{border-color:rgba(251,254,249,.7)}
+.cell.hidden{opacity:0;transform:scale(.25);pointer-events:none}
+
+/* Überlagerung Metall / Halbmetall / Nichtmetall */
+#table.overlay .cell.cls-m{background:rgba(102,153,204,.30);border-color:var(--c3)}
+#table.overlay .cell.cls-h{background:rgba(170,68,153,.38);border-color:var(--c5)}
+#table.overlay .cell.cls-n{background:rgba(238,136,102,.30);border-color:var(--c6)}
+#table.overlay .cell.cls-u{border-style:dashed}
+
+/* Ebenen in jeder Zelle */
+.lay{position:absolute;inset:0;opacity:0;transition:opacity .35s;pointer-events:none}
+#table.mode-base .lay-base,
+#table.mode-radius .lay-radius,
+#table.mode-rumpf .lay-rumpf,
+#table.mode-ie .lay-ie,
+#table.mode-en .lay-en{opacity:1}
+
+.z{position:absolute;top:6%;left:8%;font-size:calc(var(--cs)*.2);opacity:.75}
+.sym{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding-top:14%;font-weight:700;font-size:calc(var(--cs)*.4);
+}
+
+/* Atomradius */
+.lay-radius{display:flex;align-items:center;justify-content:center}
+.ball{
+  width:var(--d);height:var(--d);border-radius:50%;
+  background:var(--c4);
+  position:relative;transform:scale(0);transition:transform .5s ease-out;
+}
+.ball::after{
+  content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;
+  background:var(--bg);opacity:.7;
+}
+#table.mode-radius .ball{transform:scale(1)}
+
+/* Balken (Ionisierungsenergie, Elektronegativität) */
+.track{
+  position:absolute;left:32%;right:32%;top:22%;bottom:9%;
+}
+.fill{
+  position:absolute;left:0;right:0;bottom:0;height:0;
+  border-radius:1px;transition:height .7s cubic-bezier(.25,.9,.3,1);
+  background:var(--bc); /* einfarbig, Farbton je nach Wert (in JS berechnet) */
+}
+#table.mode-ie .lay-ie .fill,
+#table.mode-en .lay-en .fill{height:var(--h)}
+
+/* Rumpfladung: grosse Zahl */
+.charge{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding-top:10%;font-weight:700;font-size:calc(var(--cs)*.42);color:var(--c7);
+}
+.charge.pred{opacity:.35}
+/* Rumpfladung: Nebengruppen ohne Angabe, superschwere Hauptgruppenelemente schwach – beide gestrichelt */
+#table.mode-rumpf .cell.tm,
+#table.mode-rumpf .cell.cls-u{border-style:dashed}
+#table.mode-rumpf:not(.overlay) .cell.tm,
+#table.mode-rumpf:not(.overlay) .cell.cls-u{border-color:rgba(251,254,249,.3)}
+
+.na{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--cs)*.16);opacity:.4;padding-top:12%;
+}
+
+/* optionale Beschriftung in den Eigenschafts-Ansichten */
+.lab{
+  position:absolute;top:4%;font-size:calc(var(--cs)*.16);
+  opacity:0;transition:opacity .3s;white-space:nowrap;pointer-events:none;
+}
+.lab.s{left:7%;font-weight:700}
+.lab.v{right:7%}
+#table.show-sym:not(.mode-base) .lab.s{opacity:.9}
+#table.show-val:not(.mode-base) .lab.v{opacity:.9}
+#table.mode-radius .lab{text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
+
+/* Legende */
+#legend{display:flex;gap:1.6rem;flex-wrap:wrap;align-items:center;font-size:.82rem;min-height:1.6rem;margin-top:.5rem;justify-content:center}
+#legend .chip{display:inline-flex;align-items:center;gap:.4rem}
+#legend .chip i{width:.9rem;height:.9rem;border-radius:2px;display:inline-block;border:1px solid}
+#legend .scale{opacity:.75}
+#legend .hidden{display:none}
+
+@media (max-width:760px){
+  body{flex-direction:column;overflow:auto}
+  #panel{width:100%;height:auto;max-height:none}
+  body.collapsed #panel{width:100%;height:2.6rem;overflow:hidden}
+  #panel .inner{width:100%;padding-top:2.6rem}
+  #main{min-height:80vh}
+}

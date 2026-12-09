@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Periodensystem – interaktiv</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<aside id="panel">
+  <button id="toggle" title="Seitenleiste ein-/ausblenden">☰</button>
+  <div class="inner">
+    <h2>das perioden&shy;system</h2>
+
+    <h3>Anzeige</h3>
+    <div class="modes" id="modes"></div>
+
+    <h3>Gruppen</h3>
+    <div class="seg" id="groups">
+      <button data-sub="0">Hauptgruppen</button>
+      <button data-sub="1">+ Nebengruppen</button>
+    </div>
+
+    <h3>Überlagerung</h3>
+    <label class="switch" style="--c:var(--c3)">
+      <input type="checkbox" id="ovl"><span class="knob"></span>
+      <span>Metall / Halbmetall / Nichtmetall</span><span class="key">M</span>
+    </label>
+
+    <h3>Beschriftung</h3>
+    <label class="switch" id="swSym" style="--c:#8a857e">
+      <input type="checkbox" id="chkSym"><span class="knob"></span>
+      <span>Elementsymbole</span><span class="key">S</span>
+    </label>
+    <label class="switch" id="swVal" style="--c:#8a857e">
+      <input type="checkbox" id="chkVal"><span class="knob"></span>
+      <span>Zahlenwerte</span><span class="key">W</span>
+    </label>
+
+    <h3>Was wird gezeigt?</h3>
+    <div id="desc"></div>
+
+    <p class="foot" style="margin-top:1rem;opacity:.65">Mit der Maus über ein Element fahren, um seine Daten zu sehen.</p>
+
+    <div class="foot">
+      Didaktisches Modell: Lanthanoide und Actinoide sind ausgelassen (Gruppe 3: La, Ac).
+      Werte: Kovalenzradien nach Cordero et al. (2008), erste Ionisierungsenergien und
+      Elektronegativitäten nach Pauling als Tabellenwerte, wie sie u.&nbsp;a. auf
+      webelements.com aufgeführt sind. Für die superschweren Elemente (Z ≥ 104) liegen keine
+      Messwerte vor.
+    </div>
+  </div>
+</aside>
+
+<div id="info"></div>
+<main id="main">
+  <div id="title"><h1 id="h1">symbol &amp; ordnungszahl</h1><span class="unit" id="unit"></span></div>
+  <div id="stage"><div id="table"></div></div>
+  <div id="legend">
+    <span class="scale" id="scale"></span>
+    <span id="ovlLegend" class="hidden">
+      <span class="chip"><i style="background:rgba(102,153,204,.3);border-color:var(--c3)"></i>Metall</span>&emsp;
+      <span class="chip"><i style="background:rgba(170,68,153,.38);border-color:var(--c5)"></i>Halbmetall</span>&emsp;
+      <span class="chip"><i style="background:rgba(238,136,102,.3);border-color:var(--c6)"></i>Nichtmetall</span>&emsp;
+      <span class="chip"><i style="border-style:dashed;border-color:rgba(251,254,249,.6)"></i>unbekannt</span>
+    </span>
+  </div>
+</main>
+
+<script src="JS/data.js"></script>
+<script src="JS/script.js"></script>
+</body>
+</html>
