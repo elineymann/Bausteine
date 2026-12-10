@@ -42,7 +42,7 @@ body.collapsed #panel .inner{opacity:0;pointer-events:none}
   font-size:1.5rem;cursor:pointer;line-height:1;padding:.2rem;
 }
 #panel .inner{padding:3rem 1.4rem 1.5rem;width:var(--panelW);transition:opacity .3s}
-h2{font-size:1.7rem;line-height:1.75rem;font-weight:700;margin:0 0 1.4rem;text-transform:lowercase}
+h2{font-size:1.7rem;line-height:1.75rem;font-weight:700;margin:0 0 1.4rem}
 h3{
   font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
   margin:1.5rem 0 .55rem;opacity:.6;
@@ -113,7 +113,7 @@ a:visited {
 /* ---------- Hauptbereich ---------- */
 #main{flex:1;min-width:0;display:flex;flex-direction:column;padding:1rem 1.5rem 1rem}
 #title{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap}
-#title h1{font-size:2.6rem;font-weight:700;margin:0;text-transform:lowercase;line-height:1.1;transition:color .3s}
+#title h1{font-size:2.6rem;font-weight:700;margin:0;line-height:1.1;transition:color .3s}
 #title .unit{opacity:.6;font-size:.95rem}
 #stage{flex:1;min-height:0;position:relative;margin-top:.6rem}
 #table{position:relative;margin:0 auto;transition:width .5s,height .5s}
