@@ -47,6 +47,10 @@ h3{
   font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
   margin:1.5rem 0 .55rem;opacity:.6;
 }
+a,
+a:visited {
+  color: inherit;
+}
 .modes{display:flex;flex-direction:column;gap:.35rem}
 .btn{
   display:flex;align-items:center;gap:.6rem;
