@@ -41,6 +41,11 @@ h2 {
     line-height: 1.9rem;
     }
 
+a,
+a:visited {
+  color: inherit;
+}
+
 .sidebar {
   height: 100%; /* 100% Full-height */
   width: 2rem; /* 0 width - change this with JavaScript */
