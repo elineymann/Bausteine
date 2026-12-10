@@ -102,8 +102,7 @@ function setup(){
     textFont('Open Sans')
 
     // create P5 canvas
-    let myCanvas = createCanvas(canvasWidth,canvasHeight)
-    myCanvas.parent("content_1")
+    createStageCanvas(canvasWidth,canvasHeight)
     
     // create element objects from our atom data in data.js
     for ( let atom of atom_data ) {
@@ -128,9 +127,8 @@ function setup(){
 // ----------- P5 DRAW LOOP  -----------
 function draw(){
 
-    // Resize canvas to window size.
-    scaleFactor = min(windowWidth/canvasWidth,windowHeight/canvasHeight)*0.95
-    resizeCanvas(windowWidth,windowHeight)
+    // Zeichenfläche an den freien Platz anpassen (siehe sidebar.js)
+    scaleFactor = fitCanvas(canvasWidth,canvasHeight)
     scale(scaleFactor)
 
     // -----------  GRAPHIKELEMENTE  -----------
@@ -278,13 +276,6 @@ function draw(){
 } // END OF DRAW LOOP
 
 
-
-// Prevent dragging the page whil drag-&-dropping
-function preventBehavior(e) {
-    e.preventDefault()
-};
-
-document.addEventListener("touchmove", preventBehavior, {passive: false})
 
 
 /* ----------- OTHER FUNCTIONS -----------

@@ -1,39 +1,100 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;700&display=swap');
+/* ==========================================================================
+   BASIS – in allen Bausteinen identisch (Farben, Seitenleiste, Layout)
+   Anwendungsspezifisches steht weiter unten.
+   ========================================================================== */
 
+:root {
+  --bg: #201d19;
+  --line: #FBFEF9;
+  --panel: #2b2722;
+  --c1: #ccddaa;
+  --c2: #ee99aa;
+  --c3: #6699cc;
+  --c4: #44bb99;
+  --c5: #aa4499;
+  --c6: #ee8866;
+  --c7: #eecc66;
+  --panelW: 17rem;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
 
 body {
-    background-color: #201d19;
-    font-family: monospace;
+  font-family: 'Open Sans', system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--line);
+  background: var(--bg);
+  display: flex;
+  overflow: hidden;
+  user-select: none;
 }
 
-canvas {
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    -khtml-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
+a, a:visited { color: inherit; }
+
+/* ---------- Seitenleiste ---------- */
+#panel {
+  width: var(--panelW);
+  flex: 0 0 auto;
+  background: var(--panel);
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  transition: width .45s;
+}
+body.collapsed #panel { width: 2.6rem; }
+body.collapsed #panel .inner { opacity: 0; pointer-events: none; }
+
+#toggle {
+  position: absolute; top: .35rem; right: .55rem;
+  background: none; border: 0; color: var(--line);
+  font-size: 1.5rem; cursor: pointer; line-height: 1; padding: .2rem;
+  width: 1.8rem; text-align: center;
 }
 
-button {
-    background-color: #201d19; /* Green */
-    border-color: #ffffff;
-    border: 1px solid;
-    font-family: monospace;
-    color: #ffffff;
-    padding: 2px 4px;
-    margin: 2px;
-    text-align: center;
-    display: inline-block;
-    font-size: 12px;
-    cursor: pointer;
+#panel .inner {
+  padding: 3rem 1.4rem 1.5rem;
+  width: var(--panelW);
+  transition: opacity .3s;
 }
 
-button:hover {
-    color: #eb5e28;
+h2 { font-size: 1.7rem; line-height: 1.75rem; font-weight: 700; margin: 0 0 1.4rem; }
+h3 {
+  font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  margin: 1.5rem 0 .55rem; opacity: .6;
 }
 
-button:active {
-    background-color: #eb5e28;
-    color: #201d19;
+.text { font-size: .85rem; line-height: 1.45; opacity: .9; hyphens: auto; -webkit-hyphens: auto; }
+.text p { margin: .4rem 0 .8rem; }
+.foot { font-size: .7rem; opacity: .5; line-height: 1.4; margin-top: 1.6rem; }
+
+/* ---------- Hauptbereich ---------- */
+#main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.5rem;
+}
+
+/* ---------- Schmale Bildschirme: Seitenleiste oben, Inhalt darunter ---------- */
+@media (max-width: 760px) {
+  body { flex-direction: column; overflow: auto; }
+  #panel { width: 100%; height: auto; overflow: visible; }
+  body.collapsed #panel { width: 100%; height: 2.6rem; overflow: hidden; }
+  #panel .inner { width: 100%; padding-top: 2.6rem; }
+  #main { flex: 0 0 auto; min-height: 80vh; padding: 1rem; }
+}
+
+/* ==========================================================================
+   p5-ZEICHENFLÄCHE
+   ========================================================================== */
+
+#main { align-items: center; justify-content: center; }
+#main canvas { display: block; touch-action: none; }
+
+@media (max-width: 760px) {
+  #main { min-height: 0; }
 }

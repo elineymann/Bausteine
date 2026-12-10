@@ -1,56 +1,56 @@
-<!doctype html>
-<html>
-
+<!DOCTYPE html>
+<html lang="de-CH">
 <head>
-
-    <title>Das Schalenmodell</title>
-    <link rel="shortcut icon" href="#">
-    <link rel="stylesheet" href="style.css">
-
-    <meta charset="utf-8">
-    <meta name="viewport" content="initial-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
-
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Schalenmodell</title>
+<link rel="shortcut icon" href="#">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-    <div class = "sidebar" id="sidebar_1">
-        <div class="sidebar_button" id="sidebar_button_1"onclick="toggleNav()">☰</div>
-        <div class="sidebar_content">
-        <p><a href="https://elineymann.github.io/Bausteine/">Bausteine /</a></p>
-        <h2>Der Aufbau der<br> Elektronen-<br>hülle</h2><br>
-        <p>
+
+<aside id="panel">
+  <button id="toggle" title="Seitenleiste ein-/ausblenden" aria-controls="panel">✖</button>
+  <div class="inner">
+    <p><a href="https://elineymann.github.io/Bausteine/">Bausteine /</a></p>
+    <h2>Der Aufbau der<br> Elektronen-<br>hülle</h2>
+
+    <div class="text">
+      <p>
         Jedes Element im Periodensystem hat eine spezifische <b>Elektronen&shy;kon&shy;figuration</b> – eine
         bestimmte Anordnung der Elektronen auf den Schalen. Diese Anordnung folgt bestimmten
-        Gesetz&shy;mässig&shy;keiten. Mit dieser kleinen Anwendungen kannst du diese (hoffentlich)
+        Gesetz&shy;mässig&shy;keiten. Mit dieser kleinen Anwendung kannst du diese (hoffentlich)
         nach&shy;voll&shy;ziehen.
-        </p>
-        <p>Wenn wir im Perioden&shy;system von Element zu Element gehen, kommt jeweils ein neues
-            Elektron hinzu. Dieses besetzt stets das tiefst&shy;mögliche <b>Energie&shy;niveau</b>, also die
-            energetisch niedrigste Unter&shy;schale.<br>
-            Du siehst die Energie&shy;niveaus ganz rechts aufgelistet. 
-            Kommt ein Elektron in eine be&shy;stimmte Unterschale, wird dies mit einem Strich in diesem Diagramm vermerkt.
-            Jede Unter&shy;schale hat Platz für eine bestimmte Anzahl
-            Elektronen – ist eine Unter&shy;schale voll besetzt, geht das nächste
-            Elektron in die nächst höhere Unter&shy;schale.
-        </p>
-        <p>Achte dich auf den Zusammen&shy;hang zwischen der Struktur des Perioden&shy;systems und der
-            Abfolge der Energie&shy;niveaus. Wohin geht das erste, das zweite, das dritte Elektron? Was passiert, wenn du im
-            Perioden&shy;system die Zeile wechselst? Wohin geht das 21. Elektron und woran erkennst du dies im 
-            Periodensystem?
-        </p>
+      </p>
+      <p>
+        Wenn wir im Perioden&shy;system von Element zu Element gehen, kommt jeweils ein neues
+        Elektron hinzu. Dieses besetzt stets das tiefst&shy;mögliche <b>Energie&shy;niveau</b>, also die
+        energetisch niedrigste Unter&shy;schale.<br>
+        Du siehst die Energie&shy;niveaus ganz rechts aufgelistet.
+        Kommt ein Elektron in eine be&shy;stimmte Unterschale, wird dies mit einem Strich in diesem Diagramm vermerkt.
+        Jede Unter&shy;schale hat Platz für eine bestimmte Anzahl
+        Elektronen – ist eine Unter&shy;schale voll besetzt, geht das nächste
+        Elektron in die nächst höhere Unter&shy;schale.
+      </p>
+      <p>
+        Achte dich auf den Zusammen&shy;hang zwischen der Struktur des Perioden&shy;systems und der
+        Abfolge der Energie&shy;niveaus. Wohin geht das erste, das zweite, das dritte Elektron? Was passiert, wenn du im
+        Perioden&shy;system die Zeile wechselst? Wohin geht das 21. Elektron und woran erkennst du dies im
+        Periodensystem?
+      </p>
+    </div>
+  </div>
+</aside>
 
-        
-        </div>
-    </div>
-    <div class="content" id="content_1">
-    </div>
+<main id="main"></main>
+
+<script src="JS/sidebar.js"></script>
+<script src="JS/p5.min.js"></script>
+<script src="JS/variables.js"></script>
+<script src="JS/data.js"></script>
+<script src="JS/sketch.js"></script>
+<script src="JS/classes.js"></script>
 </body>
-<script language="javascript" type="text/javascript" src="JS/sidebar.js"></script>
-<script language="javascript" type="text/javascript" src = "JS/p5.min.js"></script>
-<script language="javascript" type="text/javascript" src = "JS/variables.js"></script>
-<script language="javascript" type="text/javascript" src = "JS/data.js"></script>
-<script language="javascript" type="text/javascript" src = "JS/sketch.js"></script>
-<script language="javascript" type="text/javascript" src = "JS/classes.js"></script>
-
 </html>

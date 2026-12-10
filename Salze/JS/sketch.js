@@ -452,8 +452,7 @@ function setup() {
     textFont('Open Sans')
 
     // create P5 canvas
-    let myCanvas = createCanvas(windowWidth, windowHeight)
-    myCanvas.parent("content_1")
+    createStageCanvas(canvasWidth, canvasHeight)
 
     for (let i = 0; i < salts.length; i++) {
         saltButtons.push(new SaltButton(salts[i], sl.x, sl.y + i * (sl.h + sl.gap)))
@@ -461,14 +460,11 @@ function setup() {
     resetButton = new TextButton("ALLE KÄRTCHEN ENTFERNEN", rb.x, rb.y, rb.w, rb.h)
 } // END OF SETUP
 
-function windowResized() {
-    resizeCanvas(windowWidth, windowHeight)
-}
-
 // ----------- P5 DRAW LOOP  -----------
 function draw() {
 
-    scaleFactor = min(windowWidth / canvasWidth, windowHeight / canvasHeight) * 0.95
+    // Zeichenfläche an den freien Platz anpassen (siehe sidebar.js)
+    scaleFactor = fitCanvas(canvasWidth, canvasHeight)
     scale(scaleFactor)
     let mx = mouseX / scaleFactor
     let my = mouseY / scaleFactor
@@ -758,10 +754,3 @@ function drawTooltip(ion, mx, my) {
         text(lines[i], x + pad, yy + 22 + i * 15)
     }
 }
-
-// Prevent dragging the page while drag-&-dropping
-function preventBehavior(e) {
-    e.preventDefault()
-};
-
-document.addEventListener("touchmove", preventBehavior, {passive: false})

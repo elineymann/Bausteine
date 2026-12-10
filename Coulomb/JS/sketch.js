@@ -69,8 +69,10 @@ function drawGraphicElements() {
     text("anziehende Kraft",100,canvasHeight-100)
 }
 // ----------- MOUSE FUNCTIONS -----------
+// Touch wird von p5 automatisch auf diese Funktionen umgeleitet.
 function mousePressed() {
     for ( let atom of atoms ) {
+        atom.checkOver();   // wichtig bei Touch: es gibt kein «Darüberfahren»
         atom.pressed();
     }
 }
@@ -82,14 +84,9 @@ function mouseReleased() {
 
 
 
-// ----------- TOUCH FUNCTIONS -----------
-function touchStarted(){
-}
-
 // ----------- KEY FUNCTIONS -----------
 function keyPressed() {
     if (keyCode === 32) {
-        console.log("i wanted to go fs")
         let fs = fullscreen();
         fullscreen( !fs );
     }
@@ -100,8 +97,7 @@ function keyPressed() {
 function setup(){
     textFont('Open Sans')
 
-    let myCanvas = createCanvas(canvasWidth,canvasHeight)
-    myCanvas.parent("content_1")
+    createStageCanvas(canvasWidth,canvasHeight)
 
     atoms.push( new Atom(500,350,col1,2) )
     atoms.push( new Atom(700,350,col1,1) )
@@ -113,9 +109,8 @@ function draw(){
 
     textSize(txt.heading)
 
-    // Resize canvas to window size.
-    scaleFactor = min(windowWidth/canvasWidth,windowHeight/canvasHeight)*0.95
-    resizeCanvas(windowWidth,windowHeight)
+    // Zeichenfläche an den freien Platz anpassen (siehe sidebar.js)
+    scaleFactor = fitCanvas(canvasWidth,canvasHeight)
     scale(scaleFactor)
     background(colBG)
 
@@ -131,12 +126,3 @@ function draw(){
     }
 
 } // END OF DRAW LOOP
-
-
-
-// Prevent dragging the page whil drag-&-dropping
-function preventBehavior(e) {
-    e.preventDefault()
-};
-
-document.addEventListener("touchmove", preventBehavior, {passive: false})

@@ -1,169 +1,100 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;700&display=swap');
+/* ==========================================================================
+   BASIS – in allen Bausteinen identisch (Farben, Seitenleiste, Layout)
+   Anwendungsspezifisches steht weiter unten.
+   ========================================================================== */
 
 :root {
-    --sidebarWidth: 15rem;
-    --darkGrey: #201d19;
-    --lightGrey: #fafafa;
-
+  --bg: #201d19;
+  --line: #FBFEF9;
+  --panel: #2b2722;
+  --c1: #ccddaa;
+  --c2: #ee99aa;
+  --c3: #6699cc;
+  --c4: #44bb99;
+  --c5: #aa4499;
+  --c6: #ee8866;
+  --c7: #eecc66;
+  --panelW: 17rem;
 }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
 
 body {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    width: 100%;
-    height: 100%;
-    font-size: 0.7rem;
-    font-family: 'Open Sans', sans-serif;
-    color: var(--lightGrey);
-    background-color: var(--darkGrey);
-    user-select: none;
-    overflow: hidden;
+  font-family: 'Open Sans', system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--line);
+  background: var(--bg);
+  display: flex;
+  overflow: hidden;
+  user-select: none;
 }
 
-stage,
-svg,
-path {
-    position: fixed;
-    overflow: visible;
+a, a:visited { color: inherit; }
+
+/* ---------- Seitenleiste ---------- */
+#panel {
+  width: var(--panelW);
+  flex: 0 0 auto;
+  background: var(--panel);
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  transition: width .45s;
+}
+body.collapsed #panel { width: 2.6rem; }
+body.collapsed #panel .inner { opacity: 0; pointer-events: none; }
+
+#toggle {
+  position: absolute; top: .35rem; right: .55rem;
+  background: none; border: 0; color: var(--line);
+  font-size: 1.5rem; cursor: pointer; line-height: 1; padding: .2rem;
+  width: 1.8rem; text-align: center;
 }
 
-h1 {
-    font-family: 'Open Sans', sans-serif;
-    font-size: 4rem;
-    margin-top: 0rem;
-}
-h2 {
-    font-family: 'Open Sans', sans-serif;
-    font-size: 2rem;
-    margin-top: 0;
-    font-weight: 700;
-    line-height: 1.9rem;
-    }
-a,
-a:visited {
-  color: inherit;
+#panel .inner {
+  padding: 3rem 1.4rem 1.5rem;
+  width: var(--panelW);
+  transition: opacity .3s;
 }
 
-.sidebar {
-  height: 100%; /* 100% Full-height */
-  width: 2rem; /* 0 width - change this with JavaScript */
-  position: fixed; /* Stay in place */
-  z-index: 1; /* Stay on top */
-  top: 0;
-  left: 0;
-  background-color: #6699cc; /* Black*/
-  overflow-x: hidden; /* Disable horizontal scroll */
-  transition: 0.5s; /* 0.5 second transition effect to slide in the sidebar */
+h2 { font-size: 1.7rem; line-height: 1.75rem; font-weight: 700; margin: 0 0 1.4rem; }
+h3 {
+  font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  margin: 1.5rem 0 .55rem; opacity: .6;
 }
 
-.sidebar_content {
-  padding: 4rem 2rem;
-  width: 15rem;
+.text { font-size: .85rem; line-height: 1.45; opacity: .9; hyphens: auto; -webkit-hyphens: auto; }
+.text p { margin: .4rem 0 .8rem; }
+.foot { font-size: .7rem; opacity: .5; line-height: 1.4; margin-top: 1.6rem; }
+
+/* ---------- Hauptbereich ---------- */
+#main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.5rem;
 }
 
-.sidebar_button{
-  top:0rem;
-  right:0.25rem;
-  position: absolute;
-  font-size:1.5rem;
-}
-.content{
-    position:fixed;
-    top: 1rem;
-    left: 1rem;
-    margin-left: 2rem;
-    box-sizing: border-box;
-    overflow: hidden;
-    color: var(--darkGrey);
-    transition: margin-left .5s;
+/* ---------- Schmale Bildschirme: Seitenleiste oben, Inhalt darunter ---------- */
+@media (max-width: 760px) {
+  body { flex-direction: column; overflow: auto; }
+  #panel { width: 100%; height: auto; overflow: visible; }
+  body.collapsed #panel { width: 100%; height: 2.6rem; overflow: hidden; }
+  #panel .inner { width: 100%; padding-top: 2.6rem; }
+  #main { flex: 0 0 auto; min-height: 80vh; padding: 1rem; }
 }
 
-input[type=range] {
-    width: 100%;
-    margin: 1rem 0;
-    background-color: transparent;
-    -webkit-appearance: none;
-  }
-  input[type=range]:focus {
-    outline: none;
-  }
-  input[type=range]::-webkit-slider-runnable-track {
-    background: var(--lightGrey);
-    border: 0;
-    width: 100%;
-    height: 0.1rem;
-    cursor: pointer;
-  }
-  input[type=range]::-webkit-slider-thumb {
-    margin-top: -0.3rem;
-    width: 0.5rem;
-    height: 0.6rem;
-    background: var(--lightGrey);
-    border: 1px solid var(--lightGrey);
-    border-radius: 0px;
-    cursor: pointer;
-    -webkit-appearance: none;
-  }
-  input[type=range]:focus::-webkit-slider-runnable-track {
-    background: var(--lightGrey);
-  }
-  input[type=range]::-moz-range-track {
-    background: var(--lightGrey);
-    border: 0px;
-    width: 100%;
-    height: 0.1rem;
-    cursor: pointer;
-  }
-  input[type=range]::-moz-range-thumb {
-    left:100px;
-    width: 0.5rem;
-    height: 0.6rem;
-    background: var(--lightGrey);
-    border: 1px solid var(--lightGrey);
-    border-radius: 0px;
-    cursor: pointer;
-  }
-  input[type=range]::-ms-track {
-    background: transparent;
-    border-color: transparent;
-    border-width:1rem 0;
-    color: transparent;
-    width: 100%;
-    height: 0.1rem;
-    cursor: pointer;
-  }
-  input[type=range]::-ms-fill-lower {
-    background: var(--lightGrey);
-    border: 0;
-  }
-  input[type=range]::-ms-fill-upper {
-    background: var(--lightGrey);
-    border: 0;
-  }
-  input[type=range]::-ms-thumb {
-    width: 0.5rem;
-    height: 0.6rem;
-    background: var(--lightGrey);
-    border: 1px solid var(--lightGrey);
-    border-radius: 0px;
-    cursor: pointer;
-    margin-top: 0px;
-    /*Needed to keep the Edge thumb centred*/
-  }
-  input[type=range]:focus::-ms-fill-lower {
-    background: var(--lightGrey);
-  }
-  input[type=range]:focus::-ms-fill-upper {
-    background: var(--lightGrey);
-  }
-  /*TODO: Use one of the selectors from https://stackoverflow.com/a/20541859/7077589 and figure out
-  how to remove the virtical space around the range input in IE*/
-  @supports (-ms-ime-align:auto) {
-    /* Pre-Chromium Edge only styles, selector taken from hhttps://stackoverflow.com/a/32202953/7077589 */
-    input[type=range] {
-      margin: 0;
-      /*Edge starts the margin from the thumb, not the track as other browsers do*/
-    }
-  }
-  
+/* ==========================================================================
+   p5-ZEICHENFLÄCHE
+   ========================================================================== */
+
+#main { align-items: center; justify-content: center; }
+#main canvas { display: block; touch-action: none; }
+
+@media (max-width: 760px) {
+  #main { min-height: 0; }
+}

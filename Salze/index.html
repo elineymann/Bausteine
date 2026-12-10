@@ -1,64 +1,63 @@
-<!doctype html>
-<html>
-
+<!DOCTYPE html>
+<html lang="de-CH">
 <head>
-
-    <title>Verhältnisformeln von Salzen</title>
-    <link rel="shortcut icon" href="#">
-    <link rel="stylesheet" href="style.css">
-
-    <meta charset="utf-8">
-    <meta name="viewport" content="initial-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
-
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verhältnisformeln von Salzen</title>
+<link rel="shortcut icon" href="#">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-    <div class = "sidebar" id="sidebar_1">
-        <div class="sidebar_button" id="sidebar_button_1"onclick="toggleNav()">☰</div>
-        <div class="sidebar_content">
-        <p><a href="https://elineymann.github.io/Bausteine/">Bausteine /</a></p>
-        <h2>Die Verhältnis&shy;formel von Salzen</h2><br>
-        <p>
-        Salze bestehen aus <b>Ionen</b> – elektrisch geladenen Teilchen. Metall&shy;atome geben
-        Elektronen ab und werden so zu positiv geladenen <b>Kationen</b>. Nicht&shy;metall&shy;atome
-        nehmen Elektronen auf und werden zu negativ geladenen <b>Anionen</b>.
-        </p>
-        <p>
-        Wie viele Elektronen ein Atom abgibt oder aufnimmt, folgt meist der <b>Edelgasregel</b>:
-        Die Ionen erreichen die gleiche Elektronen&shy;konfiguration wie das nächst&shy;gelegene
-        Edelgas – die äusserste Schale ist dann voll besetzt. Fahre mit der Maus über ein
-        Ion, um nachzulesen, warum es genau diese Ladung trägt.
-        </p>
-        <p>
-        Ein Salz ist nach aussen immer <b>elektrisch neutral</b>: Die positiven und die
-        negativen Ladungen gleichen sich genau aus. In dieser Anwendung entspricht die
-        <b>Höhe eines Kärtchens</b> seiner Ladung. Stellst du die Kationen und die Anionen
-        je in einer Säule nebeneinander, sind beide Säulen genau dann gleich hoch, wenn
-        sich die Ladungen ausgleichen.
-        </p>
-        <p>
-        Salze bilden keine einzelnen Moleküle, sondern riesige Ionen&shy;gitter. Die
-        <b>Verhältnis&shy;formel</b> gibt deshalb nur an, in welchem <b>kleinsten
-        ganz&shy;zahligen Verhältnis</b> die Ionen vorkommen – zum Beispiel Al<sub>2</sub>O<sub>3</sub>
-        und nicht Al<sub>4</sub>O<sub>6</sub>.
-        </p>
-        <p>
-        Eisen ist ein <b>Neben&shy;gruppen&shy;element</b> und kann verschieden geladene Ionen
-        bilden. Die römische Ziffer im Namen verrät die Ladung: Im Eisen(III)-sulfid trägt
-        jedes Eisen-Ion die Ladung 3+.
-        </p>
 
-        </div>
+<aside id="panel">
+  <button id="toggle" title="Seitenleiste ein-/ausblenden" aria-controls="panel">✖</button>
+  <div class="inner">
+    <p><a href="https://elineymann.github.io/Bausteine/">Bausteine /</a></p>
+    <h2>Die Verhältnis&shy;formel von Salzen</h2>
+
+    <div class="text">
+      <p>
+      Salze bestehen aus <b>Ionen</b> – elektrisch geladenen Teilchen. Metall&shy;atome geben
+      Elektronen ab und werden so zu positiv geladenen <b>Kationen</b>. Nicht&shy;metall&shy;atome
+      nehmen Elektronen auf und werden zu negativ geladenen <b>Anionen</b>.
+      </p>
+      <p>
+      Wie viele Elektronen ein Atom abgibt oder aufnimmt, folgt meist der <b>Edelgasregel</b>:
+      Die Ionen erreichen die gleiche Elektronen&shy;konfiguration wie das nächst&shy;gelegene
+      Edelgas – die äusserste Schale ist dann voll besetzt. Fahre mit der Maus über ein
+      Ion, um nachzulesen, warum es genau diese Ladung trägt.
+      </p>
+      <p>
+      Ein Salz ist nach aussen immer <b>elektrisch neutral</b>: Die positiven und die
+      negativen Ladungen gleichen sich genau aus. In dieser Anwendung entspricht die
+      <b>Höhe eines Kärtchens</b> seiner Ladung. Stellst du die Kationen und die Anionen
+      je in einer Säule nebeneinander, sind beide Säulen genau dann gleich hoch, wenn
+      sich die Ladungen ausgleichen.
+      </p>
+      <p>
+      Salze bilden keine einzelnen Moleküle, sondern riesige Ionen&shy;gitter. Die
+      <b>Verhältnis&shy;formel</b> gibt deshalb nur an, in welchem <b>kleinsten
+      ganz&shy;zahligen Verhältnis</b> die Ionen vorkommen – zum Beispiel Al<sub>2</sub>O<sub>3</sub>
+      und nicht Al<sub>4</sub>O<sub>6</sub>.
+      </p>
+      <p>
+      Eisen ist ein <b>Neben&shy;gruppen&shy;element</b> und kann verschieden geladene Ionen
+      bilden. Die römische Ziffer im Namen verrät die Ladung: Im Eisen(III)-sulfid trägt
+      jedes Eisen-Ion die Ladung 3+.
+      </p>
     </div>
-    <div class="content" id="content_1">
-    </div>
+  </div>
+</aside>
+
+<main id="main"></main>
+
+<script src="JS/sidebar.js"></script>
+<script src="JS/p5.min.js"></script>
+<script src="JS/variables.js"></script>
+<script src="JS/data.js"></script>
+<script src="JS/sketch.js"></script>
+<script src="JS/classes.js"></script>
 </body>
-<script language="javascript" type="text/javascript" src="JS/sidebar.js"></script>
-<script language="javascript" type="text/javascript" src = "JS/p5.min.js"></script>
-<script language="javascript" type="text/javascript" src = "JS/variables.js"></script>
-<script language="javascript" type="text/javascript" src = "JS/data.js"></script>
-<script language="javascript" type="text/javascript" src = "JS/sketch.js"></script>
-<script language="javascript" type="text/javascript" src = "JS/classes.js"></script>
-
 </html>

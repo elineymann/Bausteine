@@ -1,55 +1,52 @@
-<!doctype html>
-<html>
-
+<!DOCTYPE html>
+<html lang="de-CH">
 <head>
-
-    <title>Das Gesetz von Coulomb</title>
-    <link rel="shortcut icon" href="#">
-    <link rel="stylesheet" href="style.css">
-
-    <meta charset="utf-8">
-    <meta name="viewport" content="initial-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
-
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Gesetz von Coulomb</title>
+<link rel="shortcut icon" href="#">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-    <div class = "sidebar" id="sidebar_1">
-        <div class="sidebar_button" id="sidebar_button_1"onclick="toggleNav()">✖</div>
-        <div class="sidebar_content">
-        <p><a href="https://elineymann.github.io/Bausteine/">Bausteine /</a></p>
-        <h2>Das Gesetz<br> von<br>Coulomb</h2><br>
-        <p>
-            Zwischen zwei geadenen Teilchen wirkt die sogenannte Colomb-Kraft. 
-            In dieser kleinen Ani&shy;ma&shy;tion kannst du herausfinden, wie diese Kraft 
-            von der <b>Ladung</b> dieser Teilchen einerseits und vom <b>Abstand</b>
-            zwischen diesen Teilchen an&shy;de&shy;rer&shy;seits abhängt.
-        </p>
-        <p>
-            Lasse den Abstand zuerst einmal so, wie er ist. Du kannst die Ladung
-            eines Teilchens ver&shy;än&shy;dern, wen du mit der Maus darüber fährst
-            und auf den entsprechenden Button klickst.
-            <b>Wie verändert sich die Kraft, wenn du die La&shy;dung veränderst?</b>
-        </p>
-        <p>
-            Lasse nun die Ladung konstant (z.B. +2 / +4) und spiele mit dem
-            Abstand, indem du die Teil&shy;chen an einen anderen Ort ziehst.
-            <b>Was pas&shy;siert, wenn du den Abstand ver&shy;grös&shy;serst 
-            oder ver&shy;kleinerst?</b> Stellst du einen Un&shy;ter&shy;schied fest zu
-            wenn du die Ladung veränderst?
 
-        </p>
+<aside id="panel">
+  <button id="toggle" title="Seitenleiste ein-/ausblenden" aria-controls="panel">✖</button>
+  <div class="inner">
+    <p><a href="https://elineymann.github.io/Bausteine/">Bausteine /</a></p>
+    <h2>Das Gesetz<br> von<br>Coulomb</h2>
 
-        
-        </div>
+    <div class="text">
+      <p>
+        Zwischen zwei geladenen Teilchen wirkt die sogenannte Coulomb-Kraft.
+        In dieser kleinen Ani&shy;ma&shy;tion kannst du herausfinden, wie diese Kraft
+        von der <b>Ladung</b> dieser Teilchen einerseits und vom <b>Abstand</b>
+        zwischen diesen Teilchen an&shy;de&shy;rer&shy;seits abhängt.
+      </p>
+      <p>
+        Lasse den Abstand zuerst einmal so, wie er ist. Du kannst die Ladung
+        eines Teilchens ver&shy;än&shy;dern, wenn du mit der Maus darüber fährst
+        und auf den entsprechenden Button klickst.
+        <b>Wie verändert sich die Kraft, wenn du die La&shy;dung veränderst?</b>
+      </p>
+      <p>
+        Lasse nun die Ladung konstant (z.B. +2 / +4) und spiele mit dem
+        Abstand, indem du die Teil&shy;chen an einen anderen Ort ziehst.
+        <b>Was pas&shy;siert, wenn du den Abstand ver&shy;grös&shy;serst
+        oder ver&shy;kleinerst?</b> Stellst du einen Un&shy;ter&shy;schied fest zu
+        wenn du die Ladung veränderst?
+      </p>
     </div>
-    <div class="content" id="content_1">
-    </div>
+  </div>
+</aside>
+
+<main id="main"></main>
+
+<script src="JS/sidebar.js"></script>
+<script src="JS/p5.min.js"></script>
+<script src="JS/variables.js"></script>
+<script src="JS/classes.js"></script>
+<script src="JS/sketch.js"></script>
 </body>
-<script language="javascript" type="text/javascript" src="JS/sidebar.js"></script>
-<script language="javascript" type="text/javascript" src = "JS/p5.min.js"></script>
-<script language="javascript" type="text/javascript" src = "JS/variables.js"></script>
-<script language="javascript" type="text/javascript" src = "JS/classes.js"></script>
-<script language="javascript" type="text/javascript" src = "JS/sketch.js"></script>
-
 </html>

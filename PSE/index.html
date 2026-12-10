@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Das Periodensystem der Elemente</title>
+<link rel="shortcut icon" href="#">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -11,7 +12,7 @@
 <body>
 
 <aside id="panel">
-  <button id="toggle" title="Seitenleiste ein-/ausblenden">☰</button>
+  <button id="toggle" title="Seitenleiste ein-/ausblenden" aria-controls="panel">✖</button>
   <div class="inner">
     <p><a href="https://elineymann.github.io/Bausteine/">Bausteine /</a></p>
     <h2>Das Perioden&shy;system</h2>
@@ -42,7 +43,7 @@
     </label>
 
     <h3>Was wird gezeigt?</h3>
-    <div id="desc"></div>
+    <div id="desc" class="text"></div>
 
     <p class="foot" style="margin-top:1rem;opacity:.65">Mit der Maus über ein Element fahren, um seine Daten zu sehen.</p>
 
@@ -71,7 +72,9 @@
   </div>
 </main>
 
+<script src="JS/sidebar.js"></script>
+<script src="JS/variables.js"></script>
 <script src="JS/data.js"></script>
-<script src="JS/script.js"></script>
+<script src="JS/sketch.js"></script>
 </body>
 </html>

@@ -1,56 +1,99 @@
-:root{
-  --bg:#201d19;
-  --line:#FBFEF9;
-  --panel:#2b2722;
-  --c1:#ccddaa; /* Elektronegativität */
-  --c2:#ee99aa; /* Ionisierungsenergie */
-  --c3:#6699cc; /* Metall */
-  --c4:#44bb99; /* Atomradius */
-  --c5:#aa4499; /* Halbmetall */
-  --c6:#ee8866; /* Nichtmetall */
-  --c7:#eecc66; /* Rumpfladung */
-  --panelW:17rem;
-}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{
-  font-family:'Open Sans',system-ui,sans-serif;
-  font-size:14px;
-  color:var(--line);
-  background:var(--bg);
-  display:flex;
-  overflow:hidden;
-  user-select:none;
+/* ==========================================================================
+   BASIS – in allen Bausteinen identisch (Farben, Seitenleiste, Layout)
+   Anwendungsspezifisches steht weiter unten.
+   ========================================================================== */
+
+:root {
+  --bg: #201d19;
+  --line: #FBFEF9;
+  --panel: #2b2722;
+  --c1: #ccddaa;
+  --c2: #ee99aa;
+  --c3: #6699cc;
+  --c4: #44bb99;
+  --c5: #aa4499;
+  --c6: #ee8866;
+  --c7: #eecc66;
+  --panelW: 17rem;
 }
 
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+
+body {
+  font-family: 'Open Sans', system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--line);
+  background: var(--bg);
+  display: flex;
+  overflow: hidden;
+  user-select: none;
+}
+
+a, a:visited { color: inherit; }
+
 /* ---------- Seitenleiste ---------- */
-#panel{
-  width:var(--panelW);
-  flex:0 0 auto;
-  background:var(--panel);
-  height:100%;
-  overflow-y:auto;
-  overflow-x:hidden;
-  position:relative;
-  transition:width .45s;
+#panel {
+  width: var(--panelW);
+  flex: 0 0 auto;
+  background: var(--panel);
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  transition: width .45s;
 }
-body.collapsed #panel{width:2.6rem}
-body.collapsed #panel .inner{opacity:0;pointer-events:none}
-#toggle{
-  position:absolute;top:.35rem;right:.55rem;
-  background:none;border:0;color:var(--line);
-  font-size:1.5rem;cursor:pointer;line-height:1;padding:.2rem;
+body.collapsed #panel { width: 2.6rem; }
+body.collapsed #panel .inner { opacity: 0; pointer-events: none; }
+
+#toggle {
+  position: absolute; top: .35rem; right: .55rem;
+  background: none; border: 0; color: var(--line);
+  font-size: 1.5rem; cursor: pointer; line-height: 1; padding: .2rem;
+  width: 1.8rem; text-align: center;
 }
-#panel .inner{padding:3rem 1.4rem 1.5rem;width:var(--panelW);transition:opacity .3s}
-h2{font-size:1.7rem;line-height:1.75rem;font-weight:700;margin:0 0 1.4rem}
-h3{
-  font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-  margin:1.5rem 0 .55rem;opacity:.6;
+
+#panel .inner {
+  padding: 3rem 1.4rem 1.5rem;
+  width: var(--panelW);
+  transition: opacity .3s;
 }
-a,
-a:visited {
-  color: inherit;
+
+h2 { font-size: 1.7rem; line-height: 1.75rem; font-weight: 700; margin: 0 0 1.4rem; }
+h3 {
+  font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  margin: 1.5rem 0 .55rem; opacity: .6;
 }
+
+.text { font-size: .85rem; line-height: 1.45; opacity: .9; hyphens: auto; -webkit-hyphens: auto; }
+.text p { margin: .4rem 0 .8rem; }
+.foot { font-size: .7rem; opacity: .5; line-height: 1.4; margin-top: 1.6rem; }
+
+/* ---------- Hauptbereich ---------- */
+#main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.5rem;
+}
+
+/* ---------- Schmale Bildschirme: Seitenleiste oben, Inhalt darunter ---------- */
+@media (max-width: 760px) {
+  body { flex-direction: column; overflow: auto; }
+  #panel { width: 100%; height: auto; overflow: visible; }
+  body.collapsed #panel { width: 100%; height: 2.6rem; overflow: hidden; }
+  #panel .inner { width: 100%; padding-top: 2.6rem; }
+  #main { flex: 0 0 auto; min-height: 80vh; padding: 1rem; }
+}
+
+
+/* ==========================================================================
+   PERIODENSYSTEM
+   ========================================================================== */
+
+/* ---------- Bedienelemente in der Seitenleiste ---------- */
 .modes{display:flex;flex-direction:column;gap:.35rem}
 .btn{
   display:flex;align-items:center;gap:.6rem;
@@ -92,8 +135,6 @@ a:visited {
 .switch .key{margin-left:auto;font-size:.7rem;opacity:.45}
 .switch.disabled{opacity:.35;pointer-events:none}
 
-#desc{font-size:.85rem;line-height:1.45;opacity:.9}
-#desc p{margin:.4rem 0}
 #info{
   position:fixed;z-index:10;width:15.5rem;
   background:#2b2722;border:1px solid rgba(251,254,249,.35);border-radius:6px;
@@ -108,10 +149,8 @@ a:visited {
 #info table{border-collapse:collapse;width:100%}
 #info td{padding:.05rem 0;vertical-align:top}
 #info td:last-child{text-align:right}
-.foot{font-size:.7rem;opacity:.5;line-height:1.4;margin-top:1.6rem}
 
 /* ---------- Hauptbereich ---------- */
-#main{flex:1;min-width:0;display:flex;flex-direction:column;padding:1rem 1.5rem 1rem}
 #title{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap}
 #title h1{font-size:2.6rem;font-weight:700;margin:0;line-height:1.1;transition:color .3s}
 #title .unit{opacity:.6;font-size:.95rem}
@@ -218,11 +257,3 @@ a:visited {
 #legend .chip i{width:.9rem;height:.9rem;border-radius:2px;display:inline-block;border:1px solid}
 #legend .scale{opacity:.75}
 #legend .hidden{display:none}
-
-@media (max-width:760px){
-  body{flex-direction:column;overflow:auto}
-  #panel{width:100%;height:auto;max-height:none}
-  body.collapsed #panel{width:100%;height:2.6rem;overflow:hidden}
-  #panel .inner{width:100%;padding-top:2.6rem}
-  #main{min-height:80vh}
-}

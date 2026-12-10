@@ -1,24 +1,49 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de-CH">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta 
-        name="viewport"
-        content="width=device-width,
-            user-scalable=no,
-            initial-scale=1.0,
-            maximum-scale=1,
-            minimum-scale=1,">
-    <title>Document</title>
-    <link rel="stylesheet" href="style.css">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Wasserstoffspektrum</title>
+<link rel="shortcut icon" href="#">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    
+
+<aside id="panel">
+  <button id="toggle" title="Seitenleiste ein-/ausblenden" aria-controls="panel">✖</button>
+  <div class="inner">
+    <p><a href="https://elineymann.github.io/Bausteine/">Bausteine /</a></p>
+    <h2>Das Wasser&shy;stoff&shy;spektrum</h2>
+
+    <div class="text">
+      <p>
+        Wird Wasserstoff&shy;gas zum Leuchten angeregt, sendet es nur Licht ganz
+        bestimmter <b>Wellen&shy;längen</b> aus. Im Spektrum sind deshalb einzelne
+        Linien zu sehen – und nicht ein durch&shy;gehender Regenbogen.
+      </p>
+      <p>
+        Erklären lässt sich das mit <b>Energie&shy;niveaus</b>: Das Elektron im
+        Wasserstoff&shy;atom kann nur bestimmte Energien haben. Wechselt es von einem
+        höheren auf ein tieferes Niveau, gibt es die Energie&shy;differenz als Licht ab.
+        Je grösser diese Differenz, desto kürzer die Wellen&shy;länge.
+      </p>
+      <p>
+        <b>Ordne die Energie&shy;niveaus so an, dass dein berechnetes Spektrum mit dem
+        gemessenen überein&shy;stimmt.</b> Was fällt dir an den Abständen zwischen den
+        Niveaus auf?
+      </p>
+    </div>
+  </div>
+</aside>
+
+<main id="main"></main>
+
+<script src="JS/sidebar.js"></script>
+<script src="JS/p5.min.js"></script>
+<script src="JS/variables.js"></script>
+<script src="JS/sketch.js"></script>
+<script src="JS/classes.js"></script>
 </body>
-<script src="variables.js"></script>
-<script src = "p5.min.js"></script>
-<script src = "sketch.js"></script>
-<script src = "classes.js"></script>
 </html>
