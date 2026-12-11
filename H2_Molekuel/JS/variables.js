@@ -43,7 +43,7 @@ let states = [
 let stateBounds = {r1: 240, r2: 95, r3: 58}
 
 // Simulierte Kraft beim Ziehen
-let springK = 0.3;       // wie stark die Maus am Atom zieht
+let springK = 0.3;       // wie stark die Maus am Atom zieht (nur oben rechts)
 let forceScale = 2.2;    // Verstärkung der Kraft zwischen den Atomen (nur fürs Gefühl)
 let damping = 1.2;
 
@@ -92,7 +92,10 @@ let col = [col1, col2, col3, col4, col5, col6, col7]
 // Farben der Energieanteile
 let colEp = col6;
 let colEk = col4;
-let colEgesamt = lightYellow;
+let colMarker = col1;          // Punkt auf der Kurve, Kästchen 1–4, Doppelpfeil
+let colMarkerDark = "#117733"; // Füllung der ausgewählten Kästchen
+let colForce = lightYellow;    // resultierende Kraft (oben rechts) …
+let colEgesamt = colForce;     // … und Gesamtenergie (unten rechts) in derselben Farbe
 
 // ----------- TEXTE DER ZUSTÄNDE  -----------
 // *fett*  und  E_p  (tiefgestellt) werden beim Zeichnen umgesetzt

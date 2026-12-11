@@ -138,13 +138,8 @@ function drawSegments(segs) {
 // Wolken im Kasten oben rechts (nur neu berechnen, wenn sich r ändert)
 function updateBoxCloud() {
     if (cloudCache.box && Math.abs(cloudCache.box.r - r) < 0.05) return
-    let field = computeCloud(cloudBox, ab.x, ab.y, mol.cx, mol.cy, mol.s, r, 190)
-    cloudCache.box = {
-        r: r,
-        outer: contour(field, 0.04),
-        mid: contour(field, 0.12),
-        inner: contour(field, 0.6)
-    }
+    let field = computeCloud(cloudBox, ab.x, ab.y, mol.cx, mol.cy, mol.s, r, 150)
+    cloudCache.box = {r: r, mid: contour(field, 0.12)}
 }
 
 // Wolken im Diagramm: Kern A im Nullpunkt, Kern B bei r auf der x-Achse
@@ -294,11 +289,17 @@ function mouseToR(mx) {
     return drag.side * 2 * (mx - mol.cx) / mol.s
 }
 
-// Solange gezogen wird: Die Maus zieht wie eine Feder am Atom,
+// Im Diagramm folgt der Punkt direkt der Maus.
+// Oben rechts zieht die Maus wie eine Feder am Atom,
 // gleichzeitig wirkt die Kraft zwischen den Atomen (−dE/dr).
 function updateDrag(mx) {
     if (drag == null) return
     let target = mouseToR(mx) + drag.offset
+    if (drag.mode == "graph") {
+        r = constrain(target, rMin, rLimit)
+        vr = 0
+        return
+    }
     let steps = 20, dt = 1 / steps
     for (let i = 0; i < steps; i++) {
         let acc = springK * (target - r) - forceScale * slope(r) - damping * vr
@@ -522,7 +523,7 @@ function drawGraph(mx, my) {
 
     // Punkt auf der Kurve
     let px = gx(r), py = gy(energy(r))
-    stroke(lightYellow)
+    stroke(colMarker)
     strokeWeight(1)
     setLineDash([2, 3])
     line(px, py, px, y0)
@@ -535,34 +536,25 @@ function drawGraph(mx, my) {
         translate(px, py)
         rotate(ang)
         translate(0, Math.abs(r - re) < 25 ? -22 : 22)   // beim Minimum oberhalb, sonst unterhalb
-        stroke(lightYellow)
+        stroke(colMarker)
         strokeWeight(1.5)
         line(-24, 0, 24, 0)
         noStroke()
-        fill(lightYellow)
+        fill(colMarker)
         arrowHead(28, 0, 0, 7)
         arrowHead(-28, 0, PI, 7)
         pop()
     }
 
-    // Beim Ziehen: Verbindung zur Maus («Feder»)
-    if (drag != null && drag.mode == "graph") {
-        stroke(colLine)
-        strokeWeight(1)
-        setLineDash([3, 4])
-        line(px, py, mx, my)
-        setLineDash([])
-    }
-
     let hover = drag == null && dist(mx, my, px, py) < 22
     stroke(colBG)
     strokeWeight(2)
-    fill(lightYellow)
+    fill(colMarker)
     circle(px, py, drag != null || hover ? 20 : 16)
 
     // Ablesewerte
     noStroke()
-    fill(lightYellow)
+    fill(colMarker)
     textSize(txt.body)
     textAlign(RIGHT)
     text("r = " + Math.round(r) + " pm     E = " + signed(energy(r)) + " kJ/mol",
@@ -591,12 +583,9 @@ function drawMoleculeBox(mx, my) {
     image(cloudBox, ab.x, ab.y, cloudBox.width * res, cloudBox.height * res)
     noFill()
     strokeWeight(1)
-    stroke(102, 153, 204, 110)
-    drawSegments(cloudCache.box.outer)
-    stroke(102, 153, 204, 200)
+    stroke(lightBlue)
+    setLineDash([])
     drawSegments(cloudCache.box.mid)
-    stroke(paleBlue)
-    drawSegments(cloudCache.box.inner)
 
     drawParticles(mol.cx, mol.cy, mol.s, 1)
 
@@ -608,12 +597,12 @@ function drawMoleculeBox(mx, my) {
     let showForce = L > 14
     if (showForce) {
         let dir = F > 0 ? 1 : -1      // +1: Pfeil von A nach rechts (zu B hin)
-        stroke(lightYellow)
+        stroke(colForce)
         strokeWeight(2.5)
         line(ax + dir * 7, mol.cy, ax + dir * (7 + L), mol.cy)
         line(bx - dir * 7, mol.cy, bx - dir * (7 + L), mol.cy)
         noStroke()
-        fill(lightYellow)
+        fill(colForce)
         arrowHead(ax + dir * (L + 10), mol.cy, dir > 0 ? 0 : PI, 9)
         arrowHead(bx - dir * (L + 10), mol.cy, dir > 0 ? PI : 0, 9)
     }
@@ -621,8 +610,8 @@ function drawMoleculeBox(mx, my) {
     textSize(11)
     textAlign(LEFT)
     if (showForce) {
-        fill(lightYellow)
-        text(F > 0 ? "KRAFT: ANZIEHUNG" : "KRAFT: ABSTOSSUNG", ab.x + 12, ab.y + 20)
+        fill(colForce)
+        text(F > 0 ? "RESULTIERENDE KRAFT: ANZIEHUNG" : "RESULTIERENDE KRAFT: ABSTOSSUNG", ab.x + 12, ab.y + 20)
     } else {
         fill(darkGrey)
         text(r > re + 30 ? "KAUM KRAFT" : "KRÄFTE IM GLEICHGEWICHT", ab.x + 12, ab.y + 20)
@@ -694,9 +683,9 @@ function drawStateBox() {
 
     // Titel mit Nummer
     let pad = 16
-    stroke(lightYellow)
+    stroke(colMarker)
     strokeWeight(1)
-    fill(darkYellow)
+    fill(colMarkerDark)
     rect(tb.x + pad, tb.y + pad, 26, 26)
     noStroke()
     fill(colLine)
