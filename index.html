@@ -134,6 +134,13 @@
     justify-content: space-between;
   }
 
+  .tile.light { color: var(--lightGrey); }
+
+  .tile .sym sub {
+    font-size: 0.55em;
+    line-height: 0;
+  }
+
   .tile .nr {
     font-size: 0.75rem;
     font-weight: 400;
@@ -159,7 +166,28 @@
 
   .text { align-self: center; }
 
-  h2 {
+  /* Abschnitte */
+  .group + .group { margin-top: 2.5rem; }
+
+  .group h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .group h2::before {
+    content: "";
+    width: 0.85rem;
+    height: 0.85rem;
+    background-color: var(--c);
+  }
+
+  h3 {
     font-size: 1.35rem;
     font-weight: 700;
     line-height: 1.2;
@@ -168,12 +196,12 @@
     -webkit-hyphens: manual;
   }
 
-  h2 .arrow {
+  h3 .arrow {
     color: var(--c);
     transition: margin-left 0.2s;
   }
 
-  .card:hover h2 .arrow { margin-left: 0.3rem; }
+  .card:hover h3 .arrow { margin-left: 0.3rem; }
 
   .text p { margin: 0; }
 
@@ -194,7 +222,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .card, h2 .arrow { transition: none; }
+    .card, h3 .arrow { transition: none; }
   }
 </style>
 </head>
@@ -215,95 +243,131 @@
     </p>
   </header>
 
-  <ol>
-    <li>
-      <a class="card" href="PSE/" style="--c: var(--col4)">
-        <span class="tile" aria-hidden="true">
-          <span class="nr">1</span>
-          <span class="sym">Ps</span>
-          <span class="dir">PSE</span>
-        </span>
-        <span class="text">
-          <h2>Das Periodensystem&nbsp;<span class="arrow">→</span></h2>
-          <p>
-            Ein interaktives Periodensystem: Lass dir Eigenschaften wie die
-            Elektronegativität oder den Atomradius direkt in der Tabelle anzeigen
-            und entdecke, wie sie sich von Element zu Element verändern.
-          </p>
-        </span>
-      </a>
-    </li>
+  <section class="group" style="--c: var(--col7)">
+    <h2>Grundlagen</h2>
+    <ol>
+      <li>
+        <a class="card" href="Coulomb/" style="--c: var(--col7)">
+          <span class="tile" aria-hidden="true">
+            <span class="nr">1</span>
+            <span class="sym">Cb</span>
+            <span class="dir">Coulomb</span>
+          </span>
+          <span class="text">
+            <h3>Das Gesetz von Coulomb&nbsp;<span class="arrow">→</span></h3>
+            <p>
+              Eine Simulation zur Coulomb-Kraft: Verändere die Ladung und den Abstand
+              zweier geladener Teilchen und finde heraus, wie die Kraft zwischen
+              ihnen davon abhängt.
+            </p>
+          </span>
+        </a>
+      </li>
+    </ol>
+  </section>
 
-    <li>
-      <a class="card" href="Coulomb/" style="--c: var(--col2)">
-        <span class="tile" aria-hidden="true">
-          <span class="nr">2</span>
-          <span class="sym">Cb</span>
-          <span class="dir">Coulomb</span>
-        </span>
-        <span class="text">
-          <h2>Das Gesetz von Coulomb&nbsp;<span class="arrow">→</span></h2>
-          <p>
-            Eine Simulation zur Coulomb-Kraft: Verändere die Ladung und den Abstand
-            zweier geladener Teilchen und finde heraus, wie die Kraft zwischen
-            ihnen davon abhängt.
-          </p>
-        </span>
-      </a>
-    </li>
+  <section class="group" style="--c: var(--col4)">
+    <h2>Atombau</h2>
+    <ol>
+      <li>
+        <a class="card" href="PSE/" style="--c: var(--col4)">
+          <span class="tile" aria-hidden="true">
+            <span class="nr">2</span>
+            <span class="sym">Ps</span>
+            <span class="dir">PSE</span>
+          </span>
+          <span class="text">
+            <h3>Das Periodensystem&nbsp;<span class="arrow">→</span></h3>
+            <p>
+              Ein interaktives Periodensystem: Lass dir Eigenschaften wie die
+              Elektronegativität oder den Atomradius direkt in der Tabelle anzeigen
+              und entdecke, wie sie sich von Element zu Element verändern.
+            </p>
+          </span>
+        </a>
+      </li>
 
-    <li>
-      <a class="card" href="Schalenmodell/" style="--c: var(--col7)">
-        <span class="tile" aria-hidden="true">
-          <span class="nr">3</span>
-          <span class="sym">Sm</span>
-          <span class="dir">Schalenmodell</span>
-        </span>
-        <span class="text">
-          <h2>Das Schalenmodell&nbsp;<span class="arrow">→</span></h2>
-          <p>
-            Eine interaktive Erklärung zum Schalenmodell und zur
-            Elektronenkonfiguration: Verfolge Element für Element, wie die
-            Elektronen die Schalen und Energieniveaus besetzen.
-          </p>
-        </span>
-      </a>
-    </li>
+      <li>
+        <a class="card" href="Schalenmodell/" style="--c: var(--col4)">
+          <span class="tile" aria-hidden="true">
+            <span class="nr">3</span>
+            <span class="sym">Sm</span>
+            <span class="dir">Schalenmodell</span>
+          </span>
+          <span class="text">
+            <h3>Das Schalenmodell&nbsp;<span class="arrow">→</span></h3>
+            <p>
+              Eine interaktive Erklärung zum Schalenmodell und zur
+              Elektronenkonfiguration: Verfolge Element für Element, wie die
+              Elektronen die Schalen und Energieniveaus besetzen.
+            </p>
+          </span>
+        </a>
+      </li>
+    </ol>
+  </section>
 
-    <li>
-      <a class="card" href="Salze/" style="--c: var(--col6)">
-        <span class="tile" aria-hidden="true">
-          <span class="nr">4</span>
-          <span class="sym">Sa</span>
-          <span class="dir">Salze</span>
-        </span>
-        <span class="text">
-          <h2>Die Verhältnisformel von Salzen&nbsp;<span class="arrow">→</span></h2>
-          <p>
-            Leite die Verhältnisformeln von Salzen selbst her: Kombiniere Kationen
-            und Anionen so, dass sich ihre Ladungen genau ausgleichen.
-          </p>
-        </span>
-      </a>
-    </li>
+  <section class="group" style="--c: var(--col2)">
+    <h2>Bindungslehre</h2>
+    <ol>
+      <li>
+        <a class="card" href="H2_Molekuel/" style="--c: var(--col2)">
+          <span class="tile" aria-hidden="true">
+            <span class="nr">4</span>
+            <span class="sym">H</span>
+            <span class="dir">Molekül</span>
+          </span>
+          <span class="text">
+            <h3>Die Bildung des H<sub>2</sub>&#8209;Moleküls&nbsp;<span class="arrow">→</span></h3>
+            <p>
+              Ziehe zwei Wasserstoffatome auseinander und schiebe sie zusammen:
+              Verfolge auf der Energiekurve und an den Elektronenwolken, wie aus
+              zwei Atomen ein Molekül wird.
+            </p>
+          </span>
+        </a>
+      </li>
 
-    <li>
-      <a class="card" href="Hydrogen_Spectrum/" style="--c: var(--col1)">
-        <span class="tile" aria-hidden="true">
-          <span class="nr">5</span>
-          <span class="sym">H</span>
-          <span class="dir">Spektrum</span>
-        </span>
-        <span class="text">
-          <h2>Das Wasserstoff-Spektrum&nbsp;<span class="arrow">→</span></h2>
-          <p>
-            Eine interaktive quantenmechanische Übung: Leite aus dem Spektrum des
-            Wasserstoffs die Energieniveaus des Wasserstoffatoms her.
-          </p>
-        </span>
-      </a>
-    </li>
-  </ol>
+      <li>
+        <a class="card" href="Salze/" style="--c: var(--col2)">
+          <span class="tile" aria-hidden="true">
+            <span class="nr">5</span>
+            <span class="sym">Sa</span>
+            <span class="dir">Salze</span>
+          </span>
+          <span class="text">
+            <h3>Die Verhältnisformel von Salzen&nbsp;<span class="arrow">→</span></h3>
+            <p>
+              Leite die Verhältnisformeln von Salzen selbst her: Kombiniere Kationen
+              und Anionen so, dass sich ihre Ladungen genau ausgleichen.
+            </p>
+          </span>
+        </a>
+      </li>
+    </ol>
+  </section>
+
+  <section class="group" style="--c: var(--col5)">
+    <h2>Quantenchemie</h2>
+    <ol>
+      <li>
+        <a class="card" href="Hydrogen_Spectrum/" style="--c: var(--col5)">
+          <span class="tile light" aria-hidden="true">
+            <span class="nr">6</span>
+            <span class="sym">Sp</span>
+            <span class="dir">Spektrum</span>
+          </span>
+          <span class="text">
+            <h3>Das Wasserstoff-Spektrum&nbsp;<span class="arrow">→</span></h3>
+            <p>
+              Eine interaktive quantenmechanische Übung: Leite aus dem Spektrum des
+              Wasserstoffs die Energieniveaus des Wasserstoffatoms her.
+            </p>
+          </span>
+        </a>
+      </li>
+    </ol>
+  </section>
 
   <footer>
     <p>Bausteine · <a href="https://github.com/elineymann/C4School">Quellcode auf GitHub</a></p>
