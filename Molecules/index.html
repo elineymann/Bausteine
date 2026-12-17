@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molecules</title>
+<meta name="claude:search" content="A minimal browser chemistry game for students. Lewis-structure atoms drift onto a misty, speckled board; the player drags lines between unpaired electrons to bond them into molecules before a radical explodes. Finished molecules dissolve into a list of named structures with points, and the end screen links each molecule to PubChem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2e3536;--mute:#566062;--red:#ad4a3c;--teal:#3d7f86;--deep:#2d6b70}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#eaece5;color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#cv{touch-action:none}
+#hud{position:fixed;left:0;top:0;padding:18px 26px 40px;pointer-events:none;transition:opacity .6s}
+#hud::before{content:"";position:absolute;left:-120px;top:-120px;width:460px;height:380px;background:radial-gradient(closest-side,rgba(255,255,255,.7),rgba(255,255,255,0));z-index:-1}
+#score{font-size:52px;font-weight:700;line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#level{display:flex;flex-direction:column;gap:2px;margin-top:12px;opacity:0;transform:translateY(-6px);transition:opacity .5s,transform .5s}
+#level.on{opacity:1;transform:none}
+#level .ln{font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--deep)}
+#level .lt{font-size:18px;font-weight:700;letter-spacing:.06em}
+#level .la{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--mute)}
+#level .la b{color:var(--ink)}
+#list{position:fixed;right:0;top:0;bottom:0;width:clamp(190px,24vw,300px);padding:26px 22px 0 22px;pointer-events:none;transition:opacity .6s}
+#list::before{content:"";position:absolute;inset:-10% -30% -10% -25%;background:radial-gradient(closest-side,rgba(255,255,255,.85),rgba(255,255,255,.35) 60%,rgba(255,255,255,0));filter:blur(18px);z-index:-1}
+#list h2,#end h2{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--deep)}
+#mols{height:calc(100% - 40px);overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.mol{display:grid;grid-template-columns:66px minmax(0,1fr) max-content;gap:4px 10px;align-items:center;padding:6px 0;color:var(--deep);animation:in .5s ease-out}
+.mol img{width:66px;height:45px}
+.mol .nm{font-size:13px;font-weight:700;letter-spacing:.04em;line-height:1.25;overflow-wrap:anywhere}
+.mol i,#end i{font-style:normal;font-size:10px;letter-spacing:.12em;color:var(--teal);white-space:nowrap}
+.mol b{color:var(--red);font-size:14px}
+.mol.glow{animation:in .5s ease-out,glow 1.4s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(-10px)}}
+@keyframes glow{0%{text-shadow:0 0 12px rgba(61,127,134,.8)}100%{text-shadow:none}}
+.gone{opacity:0}
+#start,#end{position:fixed;inset:0;display:grid;place-items:center;padding:24px}
+#start[hidden],#end[hidden]{display:none}
+.card{max-width:460px;text-align:left;position:relative}
+.card::before,#end .left::before{content:"";position:absolute;inset:-90px -120px;background:radial-gradient(closest-side,rgba(255,255,255,.8),rgba(255,255,255,0));z-index:-1}
+h1{font-size:52px;line-height:1.05;margin:0 0 12px;font-weight:700;letter-spacing:-.01em}
+.card p{margin:0 0 10px;color:var(--mute);font-size:16px}
+.pill{font:inherit;font-weight:700;font-size:15px;letter-spacing:.04em;color:#fff;background:var(--ink);border:0;border-radius:999px;padding:12px 28px;min-height:44px;cursor:pointer;margin-top:10px}
+.pill:hover{background:#1f2526}
+.pill:focus-visible,#end a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+#end{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:48px;align-items:center;max-width:1100px;margin:auto;opacity:0;transition:opacity .9s;user-select:text;-webkit-user-select:text}
+#end.in{opacity:1}
+#end .left{position:relative}
+#endWhy{font-size:14px;font-weight:700;letter-spacing:.1em;color:var(--red);margin:0 0 8px}
+#endScore{font-size:84px;font-weight:700;line-height:1;margin:0 0 8px;font-variant-numeric:tabular-nums}
+#endStats{color:var(--mute);margin:0 0 18px}
+#end .right{position:relative;height:min(78vh,640px);display:flex;flex-direction:column}
+#end .right::before{content:"";position:absolute;inset:-12% -18%;background:radial-gradient(closest-side,rgba(255,255,255,.85),rgba(255,255,255,0));filter:blur(14px);z-index:-1}
+#endList{list-style:none;margin:0;padding:0 6px 60px 0;overflow-y:auto;flex:1;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+#endList li{display:grid;grid-template-columns:88px minmax(0,1fr) max-content max-content;gap:4px 14px;align-items:center;padding:7px 0}
+#endList img{width:88px;height:60px}
+#endList .nm{display:block;font-size:14px;font-weight:700;letter-spacing:.05em;color:var(--deep);overflow-wrap:anywhere}
+#endList .x{color:var(--mute)}
+#endList .fm{display:block;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+#endList b{color:var(--red)}
+#endList a{color:var(--teal);font-size:14px;font-weight:500;padding:10px 0}
+#endList .none{display:block;color:var(--mute)}
+@media(max-width:760px){#end{grid-template-columns:minmax(0,1fr);gap:24px;align-content:start;overflow-y:auto}#end .right{height:auto}#endList{overflow:visible}#endScore{font-size:60px}#score{font-size:40px}h1{font-size:40px}}
+#beta{position:fixed;left:14px;bottom:12px;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--mute);opacity:.75;pointer-events:none;z-index:5}
+#feedback{display:inline-block;margin-top:16px;color:var(--teal);font-size:15px;font-weight:700;letter-spacing:.04em;text-decoration:none;padding:6px 0}
+#feedback:hover{text-decoration:underline}
+#feedback small{display:block;font-size:11px;font-weight:500;letter-spacing:.12em;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="beta" aria-hidden="true">BETA 0.1</div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="cv" aria-label="Game board"></canvas>
+<div id="hud"><div id="score">0</div><div id="level" aria-live="polite"></div></div>
+<aside id="list"><h2>BUILT</h2><div id="mols"></div></aside>
+<div id="start"><div class="card">
+  <h1>Molecules</h1>
+  <p>Atoms appear one by one. Drag a line from a free electron to another atom's free electron to bond them. Drag again between the same two atoms for a double or triple bond.</p>
+  <p>Finish a molecule before any unpaired electron runs out of time. Bigger molecules score more.</p>
+  <button class="pill" id="play">Play</button>
+</div></div>
+<div id="end" hidden>
+  <div class="left"><p id="endWhy"></p><p id="endScore"></p><p id="endStats"></p><button class="pill" id="again">Play again</button><br><a id="feedback" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=FpdJb3TeW0qaHoBnlanpR32xJdyPlX5FggXhEEjjjjZUNVY3RE83UUtMODlCVlNTMDJXSVI1VFhXVC4u" target="_blank" rel="noopener">Give feedback<small>TELL US WHAT YOU THINK · BETA 0.1</small></a></div>
+  <div class="right"><h2>YOUR MOLECULES</h2><ul id="endList"></ul></div>
+</div>
+<script id="chem">
+// ---------- chemistry core (pure functions) ----------
+const EL={H:{ve:1,v:1,m:1.008},F:{ve:7,v:1,m:18.998},O:{ve:6,v:2,m:15.999},N:{ve:5,v:3,m:14.007},C:{ve:4,v:4,m:12.011},
+Cl:{ve:7,v:1,m:35.45},Br:{ve:7,v:1,m:79.904},I:{ve:7,v:1,m:126.904}};
+const ORDER=Object.keys(EL);
+const ORGANIC=new Set(['B','C','N','O','F','Cl','Br','I']);
+
+// ---------- stability rules: returns a message if the molecule is unstable ----------
+function checkRules(g,maxRings=2){
+  const n=g.el.length,adj=adjOf(g),E=g.el;
+  // ring count = bonds - atoms + 1 (a double bond counts once)
+  const rings=g.b.length-n+1;
+  if(rings>maxRings)return maxRings?`more than ${maxRings} ring${maxRings>1?'s':''} in one molecule is too strained`:'rings are not allowed';
+  const ord=(i,j)=>{const x=adj[i].find(([k])=>k===j);return x?x[1]:0};
+  // shortest ring through bond i-j (path from i to j without that bond), 0 if none
+  const ringSize=(i,j)=>{const d=new Map([[i,0]]),q=[i];while(q.length){const u=q.shift();for(const[v]of adj[u]){if(u===i&&v===j)continue;if(!d.has(v)){d.set(v,d.get(u)+1);if(v===j)return d.get(v)+1;q.push(v)}}}return 0};
+  for(const[i,j,o]of g.b){const r=ringSize(i,j);if(!r)continue;
+    if(E[i]==='O'&&E[j]==='O')return'O–O in a ring is unstable';
+    if(o===3&&r<8)return`a triple bond in a ${r}-ring is unstable`;}
+  for(let a=0;a<n;a++){
+    const ringMulti=adj[a].filter(([b,o])=>o>=2&&ringSize(a,b));
+    if(ringMulti.length>=2)return'two double bonds in a row inside a ring are unstable';
+  }
+  // 3- and 4-rings with more than one multiple bond
+  const multi=cyc=>cyc.reduce((c,x,k)=>c+(ord(x,cyc[(k+1)%cyc.length])>=2?1:0),0);
+  for(let a=0;a<n;a++)for(const[b]of adj[a])for(const[c]of adj[b]){if(c===a)continue;
+    if(ord(c,a)&&a<b&&b<c&&multi([a,b,c])>1)return'a 3-ring with two double bonds is unstable';
+    for(const[d]of adj[c])if(d!==b&&d!==a&&ord(d,a)&&a<Math.min(b,c,d)&&b<d&&multi([a,b,c,d])>1)return'a 4-ring with two double bonds is unstable'}
+  // more than three double bonds in a row (C=C=C=C=C)
+  const cum=g.el.map((_,i)=>adj[i].filter(([,o])=>o===2).length>=2);
+  for(let a=0;a<n;a++){if(!cum[a])continue;
+    const nb=adj[a].filter(([b,o])=>o===2&&cum[b]).map(([b])=>b);
+    for(const b of nb)if(adj[b].some(([c,o])=>o===2&&c!==a&&cum[c]))return'more than three double bonds in a row are unstable'}
+  return null;
+}
+
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>0).toString(36)}
+
+// graph: {el:[symbols], b:[[i,j,order],...]} with explicit hydrogens
+function adjOf(g){const a=g.el.map(()=>[]);for(const[i,j,o]of g.b){a[i].push([j,o]);a[j].push([i,o])}return a}
+
+function formula(g){
+  const c={};for(const e of g.el)c[e]=(c[e]||0)+1;
+  const keys=Object.keys(c).sort();let ord=keys;
+  if(c.C)ord=['C',...(c.H?['H']:[]),...keys.filter(k=>k!=='C'&&k!=='H')];
+  const sub=n=>n===1?'':String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
+  return ord.map(k=>k+sub(c[k])).join('');
+}
+function mass(g){return g.el.reduce((s,e)=>s+EL[e].m,0)}
+
+// Weisfeiler-Lehman style canonical key: same molecule graph -> same key
+function canonKey(g){
+  const adj=adjOf(g);let lab=g.el.slice();
+  const n=Math.min(g.el.length,40);
+  for(let it=0;it<n;it++)lab=lab.map((l,i)=>fnv(l+'|'+adj[i].map(([j,o])=>o+lab[j]).sort().join(',')));
+  return formula(g)+':'+lab.slice().sort().join('.');
+}
+
+// minimal SMILES reader (neutral, Kekulé, no stereo): atoms, [XHn], - = #, branches, ring digits
+function parseSmiles(s){
+  const el=[],b=[],br=[],hx=[];let i=0,prev=-1,bo=1;const stack=[],ring={};
+  while(i<s.length){
+    const c=s[i];
+    if(c==='('){stack.push(prev);i++;continue}
+    if(c===')'){prev=stack.pop();i++;continue}
+    if(c==='-'||c==='='||c==='#'){bo={'-':1,'=':2,'#':3}[c];i++;continue}
+    if(/\d/.test(c)){const d=c;if(ring[d]){b.push([ring[d].a,prev,Math.max(bo,ring[d].o)]);delete ring[d]}else ring[d]={a:prev,o:bo};bo=1;i++;continue}
+    let sym,h=0,isBr=false;
+    if(c==='['){const end=s.indexOf(']',i);const m=s.slice(i+1,end).match(/^([A-Z][a-z]?)(H(\d*))?$/);if(!m)throw Error('bad atom '+s);sym=m[1];h=m[2]?(m[3]?+m[3]:1):0;isBr=true;i=end+1}
+    else if(s.startsWith('Cl',i)||s.startsWith('Br',i)){sym=s.slice(i,i+2);i+=2}
+    else{sym=c;i++}
+    if(!EL[sym])throw Error('unknown element '+sym+' in '+s);
+    el.push(sym);br.push(isBr);hx.push(h);const k=el.length-1;
+    if(prev>=0)b.push([prev,k,bo]);bo=1;prev=k;
+  }
+  const used=el.map(()=>0);for(const[x,y,o]of b){used[x]+=o;used[y]+=o}
+  const heavy=el.length;
+  for(let k=0;k<heavy;k++){
+    const nh=br[k]?hx[k]:EL[el[k]].v-used[k];
+    if(nh<0)throw Error('valence error in '+s);
+    for(let q=0;q<nh;q++){el.push('H');b.push([k,el.length-1,1])}
+  }
+  return{el,b};
+}
+
+// SMILES writer for molecules not in the list
+function toSmiles(g){
+  const heavy=g.el.map((e,i)=>e!=='H'?i:-1).filter(i=>i>=0);
+  if(!heavy.length)return'[H][H]';
+  const adj=adjOf(g),hc={},hA={};
+  for(const i of heavy){hc[i]=adj[i].filter(([j])=>g.el[j]==='H').length;hA[i]=adj[i].filter(([j])=>g.el[j]!=='H').sort((x,y)=>x[0]-y[0])}
+  const start=heavy.slice().sort((x,y)=>hA[x].length-hA[y].length)[0];
+  const vis={},kids={},rings={};let n=0;
+  (function dfs(u,p){vis[u]=n++;kids[u]=[];rings[u]=rings[u]||[];
+    for(const[v,o]of hA[u]){if(v===p)continue;
+      if(vis[v]===undefined){kids[u].push([v,o]);dfs(v,u)}
+      else if(vis[v]<vis[u]){const r={a:v,b:u,o};rings[v]=rings[v]||[];rings[v].push(r);rings[u].push(r)}}})(start,-1);
+  const sym=o=>o===2?'=':o===3?'#':'';const free=[1,2,3,4,5,6,7,8,9];
+  const atom=i=>{const e=g.el[i];if(ORGANIC.has(e))return e;return'['+e+(hc[i]?'H'+(hc[i]>1?hc[i]:''):'')+']'};
+  function w(u){let s=atom(u);
+    for(const r of rings[u]){if(r.a===u){r.d=free.shift();s+=sym(r.o)+r.d}else{s+=r.d;free.unshift(r.d)}}
+    kids[u].forEach(([v,o],k)=>{const t=sym(o)+w(v);s+=k<kids[u].length-1?'('+t+')':t});return s}
+  return w(start);
+}
+
+// ---------- molecule list (H, F, O, N, C, Cl, Br, I only; reviewed 2026-12-17) ----------
+const DB_RAW=[
+['[H][H]','hydrogen'],['FF','fluorine'],['F','hydrogen fluoride'],['ClCl','chlorine'],['Cl','hydrogen chloride'],['BrBr','bromine'],['Br','hydrogen bromide'],['II','iodine'],['I','hydrogen iodide'],['FCl','chlorine monofluoride'],['ClBr','bromine monochloride'],['BrI','iodine monobromide'],['FBr','bromine monofluoride'],['ICl','iodine monochloride'],
+['O','water'],['OO','hydrogen peroxide'],['O=O','oxygen'],['FOF','oxygen difluoride'],['FOOF','dioxygen difluoride'],['OF','hypofluorous acid'],['OCl','hypochlorous acid'],['ClOCl','dichlorine monoxide'],['OBr','hypobromous acid'],
+['N#N','nitrogen'],['NN','hydrazine'],['N=N','diazene'],['NO','hydroxylamine'],['N=O','nitroxyl'],['ON=O','nitrous acid'],['FN(F)F','nitrogen trifluoride'],['ClN(Cl)Cl','nitrogen trichloride'],['NF','fluoroamine'],['FNF','difluoroamine'],['NCl','chloramine'],['FN=NF','dinitrogen difluoride'],['ON=NO','hyponitrous acid'],['FN=O','nitrosyl fluoride'],['ClN=O','nitrosyl chloride'],['NN=O','nitrosamine'],
+['C','methane'],['CC','ethane'],['CCC','propane'],['CCCC','butane'],['CC(C)C','isobutane'],['CCCCC','pentane'],['CC(C)CC','isopentane'],['CC(C)(C)C','neopentane'],['CCCCCC','hexane'],['C=C','ethylene'],['C#C','acetylene'],['CC=C','propene'],['CC#C','propyne'],['C=C=C','allene'],['C=CC=C','1,3-butadiene'],['CCC=C','1-butene'],['CC=CC','2-butene'],['CC#CC','2-butyne'],['CCC#C','1-butyne'],['C1CC1','cyclopropane'],['C1=CC1','cyclopropene'],['C1CCC1','cyclobutane'],['C1CCCC1','cyclopentane'],['C1CCCCC1','cyclohexane'],['C1=CC=CC=C1','benzene'],['C1=CC=C2C=CC=CC2=C1','naphthalene'],['CC1=CC=CC=C1','toluene'],
+['O=C=O','carbon dioxide'],['CO','methanol'],['CCO','ethanol'],['CCCO','1-propanol'],['CC(C)O','isopropanol'],['COC','dimethyl ether'],['CCOCC','diethyl ether'],['C=O','formaldehyde'],['CC=O','acetaldehyde'],['CCC=O','propanal'],['CC(C)=O','acetone'],['CCC(C)=O','butanone'],['OC=O','formic acid'],['CC(=O)O','acetic acid'],['COC=O','methyl formate'],['OCCO','ethylene glycol'],['OCC(O)CO','glycerol'],['OC(=O)O','carbonic acid'],['C=C=O','ketene'],['O=CC=O','glyoxal'],['OC(=O)C(=O)O','oxalic acid'],['C1CO1','ethylene oxide'],['C=CC=O','acrolein'],['C=CO','vinyl alcohol'],['OC1=CC=CC=C1','phenol'],['COO','methyl hydroperoxide'],
+['C#N','hydrogen cyanide'],['CN','methylamine'],['CNC','dimethylamine'],['CN(C)C','trimethylamine'],['CCN','ethylamine'],['NC(N)=O','urea'],['NC=O','formamide'],['CC#N','acetonitrile'],['N#CC#N','cyanogen'],['CC(N)=O','acetamide'],['NCC(=O)O','glycine'],['CC(N)C(=O)O','alanine'],['NC(CO)C(=O)O','serine'],['C=N','methanimine'],['NC#N','cyanamide'],['N=C=O','isocyanic acid'],['OC#N','cyanic acid'],['CN=C=O','methyl isocyanate'],['N=C=N','carbodiimide'],['NC(N)=N','guanidine'],['NCCO','ethanolamine'],['C1=CC=NC=C1','pyridine'],['NC1=CC=CC=C1','aniline'],['C1=CNC=C1','pyrrole'],['C1=CN=CN1','imidazole'],['CNN','methylhydrazine'],
+['CF','fluoromethane'],['FCF','difluoromethane'],['FC(F)F','fluoroform'],['FC(F)(F)F','carbon tetrafluoride'],['CCl','chloromethane'],['ClCCl','dichloromethane'],['ClC(Cl)Cl','chloroform'],['ClC(Cl)(Cl)Cl','carbon tetrachloride'],['CBr','bromomethane'],['CI','iodomethane'],['O=C(Cl)Cl','phosgene'],['O=C(F)F','carbonyl fluoride'],['C=CCl','vinyl chloride'],['C=CF','vinyl fluoride'],['FC(F)=C(F)F','tetrafluoroethylene'],['ClC#N','cyanogen chloride'],['FC#N','cyanogen fluoride'],['OC(=O)C(F)(F)F','trifluoroacetic acid'],['CC(Cl)=O','acetyl chloride'],['FC(F)Cl','chlorodifluoromethane'],['FC(F)(Cl)Cl','dichlorodifluoromethane'],['FC1=CC=CC=C1','fluorobenzene'],['ClC1=CC=CC=C1','chlorobenzene'],['CCCl','chloroethane'],['CCF','fluoroethane'],
+// added 2026-12-17 after a play simulation: small molecules players often build
+['N','ammonia'],
+['OC#C','ethynol'],['O=CF','formyl fluoride'],['C#CF','fluoroacetylene'],['N=CO','formimidic acid'],['NC#C','ethynamine'],['OCF','fluoromethanol'],
+['O=CC#C','propynal'],['NCO','aminomethanol'],['NBr','bromamine'],['OCO','methanediol'],['NC=N','formamidine'],['N=C=C','ketenimine'],
+['NC=C','vinylamine'],['OCC=O','glycolaldehyde'],['N=CC','ethanimine'],['OCC#C','propargyl alcohol'],['COF','methyl hypofluorite'],
+['C1CN1','aziridine'],['C1=NC1','2H-azirine'],['OC=CO','1,2-ethenediol'],['C#CC=C','vinylacetylene'],['O=CCF','fluoroacetaldehyde'],
+['O=CCl','formyl chloride'],['O=CBr','formyl bromide'],['OI','hypoiodous acid'],['OC(=O)F','fluoroformic acid'],['NCC=O','aminoacetaldehyde'],
+['OCOC','methoxymethanol'],['C1=CO1','oxirene'],['C=C=C=O','propadienone'],['NI','iodamine'],['CNF','N-fluoromethylamine'],
+['NCF','fluoromethylamine'],['C=NF','N-fluoromethanimine'],
+['C=CC#N','acrylonitrile'],['NCCN','ethylenediamine'],['CN(C)C=O','dimethylformamide'],['C1CCOC1','tetrahydrofuran'],['C1COCCO1','1,4-dioxane'],
+['CC(=O)OC','methyl acetate'],['CCOC(C)=O','ethyl acetate'],['CCC(=O)O','propionic acid'],['CCCCO','1-butanol'],['C1=COC=C1','furan'],
+['O=C1C=CC(=O)C=C1','1,4-benzoquinone'],['NC(=O)O','carbamic acid'],['C#CC#C','diacetylene'],['CC(F)(F)F','1,1,1-trifluoroethane'],
+['FC(F)C(F)(F)F','pentafluoroethane'],['FC(F)(F)C(F)(F)F','hexafluoroethane'],['FC(F)=C','vinylidene fluoride'],['FC=CF','1,2-difluoroethylene'],
+['CC(C)=C','isobutylene'],['OCC(=O)O','glycolic acid'],['CC(=O)C(=O)O','pyruvic acid'],['CC(O)C(=O)O','lactic acid'],
+['C1CC=CC1','cyclopentene'],['C1=CCC=C1','cyclopentadiene'],['C1CCC=CC1','cyclohexene'],['CC=CC=O','crotonaldehyde'],
+['CCOC','methoxyethane'],['COC=C','methyl vinyl ether'],['COC#C','methoxyacetylene'],['CC(C)(C)O','tert-butanol'],['CCC(C)O','2-butanol'],
+['CN=C','N-methylmethanimine'],['OC=C=O','hydroxyketene'],
+['NCN','methanediamine'],['CC=C=O','methylketene'],['O=CNC','N-methylformamide'],['CC=CO','1-propenol'],
+];
+const DB=new Map();
+for(const[s,name]of DB_RAW){DB.set(canonKey(parseSmiles(s)),{name,smiles:s})}
+
+function identify(g){
+  const hit=DB.get(canonKey(g));
+  return{known:!!hit,name:hit?hit.name:'unknown molecule',smiles:hit?hit.smiles:toSmiles(g),formula:formula(g),mass:mass(g)};
+}
+</script>
+<script>
+{
+// ---------- parameters: Belinda's sandbox preset v5 (2026-12-17), S/P/Si/B removed ----------
+const P={"spawnStart":3,"spawnDecay":0.99,"spawnMin":0.2,"spawnRand":20,"stageLength":30,"numStages":5,"radicalTime":18,"radicalDecay":0.6,"radicalMin":2,"refill":0.5,"maxRings":2,"holdNO":true,"newWithin":3,"scoreMult":1,"multiMult":2,"halMult":2,"discoverBonus":50,"jitBonus":50,"jitWindow":1,"springs":true,"bondLength":65,"bondStiff":18,"angleStiff":20,"friction":8,"innerSpace":1.05,"outerSpace":58,"formTime":1.5,"formBoost":4,"untangle":20,"ringStiff":15,"shape":"real","speed":1,
+"atoms":{"H":{"ws":[2,3,6,11,11],"t":1},"F":{"ws":[1,1,0.5,0.5,0.2],"t":1},"O":{"ws":[0,2,2,2.5,2.5],"t":1.5},"N":{"ws":[0,0,0,2,2],"t":2},"C":{"ws":[0,0,3,3,3],"t":2.5},"Cl":{"ws":[0,0,0,0,0.2],"t":1},"Br":{"ws":[0,0,0,0,0.2],"t":1},"I":{"ws":[0,0,0,0,0.1],"t":1}}};
+const ATOMS=Object.keys(P.atoms);
+const TITLES={2:'AMATEUR ATOMIST',3:'ELEMENTAL ENTREPRENEUR',4:'BOND BUILDER',5:'MOLECULE MASTER'};
+const INK='#2e3536',MUTE='#566062',RED='#ad4a3c',TEAL='#3d7f86',DEEP='#2d6b70',GREY='#a7b0ac',BASE='#eaece5';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtT=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const TAU=Math.PI*2;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- state ----------
+let S;
+function reset(){
+  S={atoms:[],byId:new Map(),t:0,score:0,shown:0,built:[],running:false,over:false,started:false,nextSpawn:0,interval:P.spawnStart,
+    pops:[],forming:[],dissolve:[],wobble:[],parts:[],fx:[],ripples:[],rings:[],mustNew:null,id:1,stage:1,seen:new Map(),ending:null,paused:false};
+  $('mols').innerHTML='';$('score').textContent='0';
+}
+const free=a=>EL[a.el].v-a.used;
+const wt=(e,st)=>P.atoms[e].ws[st-1]||0;
+const pool=st=>ATOMS.filter(e=>wt(e,st)>0);
+const gap=()=>Math.max(0.1,S.interval*(1+P.spawnRand/100*(Math.random()*2-1)));
+const stageAt=t=>Math.min(P.numStages,1+Math.floor(t/P.stageLength));
+const radNow=()=>Math.max(P.radicalMin,P.radicalTime*Math.pow(P.radicalDecay,S.t/60));
+const newAtoms=st=>st<=1?[]:pool(st).filter(e=>wt(e,st-1)<=0);
+
+// ---------- canvases ----------
+const bg=$('bg'),bx=bg.getContext('2d'),cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,PW=0,haze=null;
+function resize(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;
+  for(const c of[bg,cv]){c.width=W*d;c.height=H*d}bx.setTransform(d,0,0,d,0,0);ctx.setTransform(d,0,0,d,0,0);
+  PW=W-$('list').offsetWidth;makeHaze();makeSpecks()}
+addEventListener('resize',resize);
+// soft haze patches, drawn once at quarter size
+function makeHaze(){const q=4,c=document.createElement('canvas');c.width=Math.ceil(W/q);c.height=Math.ceil(H/q);const g=c.getContext('2d');
+  g.fillStyle=BASE;g.fillRect(0,0,c.width,c.height);
+  const cols=['#dbe4dc','#dfe7e0','#e3e9e2','#eee6da','#e6e8ec','#dbe4dc','#eee6da'];let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<9;i++){const x=r()*c.width,y=r()*c.height,R=(0.25+r()*0.35)*Math.max(c.width,c.height),gr=g.createRadialGradient(x,y,0,x,y,R);
+    gr.addColorStop(0,cols[i%cols.length]);gr.addColorStop(1,'rgba(234,236,229,0)');g.fillStyle=gr;g.fillRect(0,0,c.width,c.height)}
+  haze=c}
+let specks=[];
+function makeSpecks(){const n=Math.round(Math.min(260,W*H/5200));specks=Array.from({length:n},()=>{const d=Math.random();const sage=Math.random()<0.22,big=Math.random()<0.1;
+  return{x:Math.random()*W,y:Math.random()*H,d,r:big?4+Math.random()*7:1+Math.random()*2,blur:big,a:sage?0.3+Math.random()*0.25:0.5+Math.random()*0.5,sage,
+    vx:(Math.random()-0.5)*(4+8*d),vy:(Math.random()-0.5)*(4+8*d),ph:Math.random()*TAU,px:0,py:0}})}
+function drawBg(dt){
+  if(haze)bx.drawImage(haze,0,0,W,H);
+  const slow=S.ending?Math.max(0,1-S.ending.t/1.5):1;
+  for(const s of specks){
+    if(!reduce){s.ph+=dt*0.3;s.x+=(s.vx+Math.sin(s.ph)*3+s.px)*dt*(0.3+slow*0.7);s.y+=(s.vy+Math.cos(s.ph*0.8)*3+s.py)*dt*(0.3+slow*0.7);}
+    s.px*=Math.exp(-2*dt);s.py*=Math.exp(-2*dt);
+    if(s.x<-12)s.x=W+12;if(s.x>W+12)s.x=-12;if(s.y<-12)s.y=H+12;if(s.y>H+12)s.y=-12;
+    const col=s.sage?'127,145,136':'255,255,255';
+    if(s.blur){const g=bx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*2);g.addColorStop(0,`rgba(${col},${s.a*0.55})`);g.addColorStop(1,`rgba(${col},0)`);bx.fillStyle=g;bx.beginPath();bx.arc(s.x,s.y,s.r*2,0,TAU);bx.fill()}
+    else{bx.fillStyle=`rgba(${col},${s.a})`;bx.beginPath();bx.arc(s.x,s.y,s.r,0,TAU);bx.fill()}}
+}
+
+// ---------- spawning ----------
+function spawn(el){
+  let best=null,bd=-1;
+  for(let k=0;k<40;k++){const px=60+Math.random()*(PW-110),py=80+Math.random()*(H-140);
+    if(px<260&&py<190)continue; // keep clear of the score corner
+    const d=Math.min(1e9,...S.atoms.map(a=>Math.hypot(a.x-px,a.y-py)));if(d>bd){bd=d;best=[px,py]}if(d>90)break}
+  if(!best)best=[PW/2,H/2];
+  const max=radNow()*P.atoms[el].t;
+  const a={id:S.id++,el,x:best[0],y:best[1],vx:0,vy:0,used:0,nb:new Map(),timers:Array(EL[el].v).fill(max),max,born:performance.now()/1000};
+  S.atoms.push(a);S.byId.set(a.id,a);return a;
+}
+function stageStart(st){const nw=newAtoms(st);S.mustNew=P.newWithin>0&&nw.length?{left:P.newWithin,atoms:nw}:null}
+function spawnRandom(){let pl=pool(S.stage);
+  if(P.holdNO&&S.atoms.some(a=>(a.el==='N'||a.el==='O')&&free(a)>0))pl=pl.filter(e=>e!=='N'&&e!=='O');if(!pl.length)return;
+  const M=S.mustNew;if(M){const ok=M.atoms.filter(e=>pl.includes(e));if(M.left<=1&&ok.length)pl=ok;M.left--}
+  let r=Math.random()*pl.reduce((s,e)=>s+wt(e,S.stage),0),el=pl[pl.length-1];for(const e of pl){r-=wt(e,S.stage);if(r<=0){el=e;break}}
+  const a=spawn(el);if(M&&M.atoms.includes(a.el))S.mustNew=null;return a}
+
+// ---------- bonding ----------
+function component(a){const seen=new Set([a.id]),q=[a];while(q.length){const u=q.pop();for(const id of u.nb.keys())if(!seen.has(id)){seen.add(id);q.push(S.byId.get(id))}}return[...seen].map(i=>S.byId.get(i))}
+function removeAtoms(list){const ids=new Set(list.map(a=>a.id));S.atoms=S.atoms.filter(a=>!ids.has(a.id));for(const id of ids)S.byId.delete(id)}
+function pop(x,y,text,color,delay){y=Math.max(70,y);for(let k=0;k<6;k++){if(!S.pops.some(p=>p.t<0.9&&Math.abs(p.y-y)<20&&Math.abs(p.x-x)<240))break;y-=22}S.pops.push({x,y,text,color,t:-(delay||0)})}
+function graphOf(comp){const idx=new Map(comp.map((a,i)=>[a.id,i]));const g={el:comp.map(a=>a.el),b:[]};
+  for(const a of comp)for(const[id,o]of a.nb)if(a.id<id)g.b.push([idx.get(a.id),idx.get(id),o]);return{g,idx}}
+function tryBond(a,b){
+  if(a===b||free(a)<1||free(b)<1)return;
+  const o=a.nb.get(b.id)||0;
+  if(o>=3){startWobble(component(a),'NO QUADRUPLE BONDS');return}
+  const minT=Math.min(Infinity,...[...new Set([...component(a),...component(b)])].flatMap(x=>x.timers));
+  a.nb.set(b.id,o+1);b.nb.set(a.id,o+1);a.used++;b.used++;
+  for(const x of[a,b]){x.timers.sort((p,q)=>p-q);x.timers.shift()}
+  S.ripples.push({a,b,t:0});
+  const comp=component(a);
+  for(const x of comp)x.timers=x.timers.map(t=>Math.min(x.max,t+P.refill));
+  const bad=checkRules(graphOf(comp).g,P.maxRings);
+  if(bad){startWobble(comp,shortReason(bad));return}
+  if(comp.every(x=>free(x)===0))complete(comp,minT);
+}
+function shortReason(m){
+  if(/ring/.test(m)&&/more than/.test(m))return'TOO MANY RINGS';
+  if(/O–O/.test(m))return'O–O IN A RING';
+  if(/triple/.test(m))return'TRIPLE BOND IN A SMALL RING';
+  if(/3-ring|4-ring/.test(m))return'TOO STRAINED';
+  if(/in a row inside a ring/.test(m))return'DOUBLE BONDS SIDE BY SIDE IN A RING';
+  if(/three double/.test(m))return'TOO MANY DOUBLE BONDS IN A ROW';
+  return'';
+}
+// falling apart: short wobble, then the atoms spring apart
+function startWobble(comp,why){for(const a of comp)a.wob=true;S.wobble.push({atoms:comp,t:0,why})}
+function fallApart(w){
+  const comp=w.atoms.filter(a=>S.byId.has(a.id));if(!comp.length)return;
+  const cx=comp.reduce((s,a)=>s+a.x,0)/comp.length,cy=comp.reduce((s,a)=>s+a.y,0)/comp.length,r=radNow();
+  for(const a of comp){a.wob=false;a.nb.clear();a.used=0;a.max=r*P.atoms[a.el].t;a.timers=Array(EL[a.el].v).fill(a.max);
+    const an=Math.atan2(a.y-cy,a.x-cx)||Math.random()*TAU;a.vx+=Math.cos(an)*260;a.vy+=Math.sin(an)*260}
+  S.fx.push({type:'puff',x:cx,y:cy,t:0,parts:Array.from({length:22},()=>({a:Math.random()*TAU,s:30+Math.random()*90,r:2+Math.random()*4}))});
+  pop(cx,cy-34,'TOO UNSTABLE',RED);if(w.why)pop(cx,cy-12,w.why,RED,0.05);
+}
+function complete(comp,minT){
+  const{g}=graphOf(comp);const m=identify(g),n=comp.length;
+  m.multi=g.b.some(x=>x[2]>=2);m.hal=g.el.some(e=>e==='F'||e==='Cl'||e==='Br'||e==='I');
+  m.key=canonKey(g);const rep=S.seen.get(m.key)||0;S.seen.set(m.key,rep+1);m.isNew=!rep;m.jit=minT<=P.jitWindow;
+  m.pts=Math.round(n*n*5*P.scoreMult*(m.multi?P.multiMult:1)*(m.hal?P.halMult:1))+(m.isNew?P.discoverBonus:0)+(m.jit?P.jitBonus:0);
+  S.score+=m.pts;S.built.push(m);
+  const cx=comp.reduce((s,a)=>s+a.x,0)/n,cy=comp.reduce((s,a)=>s+a.y,0)/n,top=Math.min(...comp.map(a=>a.y));
+  const name=(m.known?m.name:'a new molecule').toUpperCase();
+  if(m.isNew)pop(cx,top-34,'NEW DISCOVERY: '+name+'  +'+m.pts,DEEP);else pop(cx,top-34,name+'  +'+m.pts,INK);
+  if(m.jit&&P.jitBonus)pop(cx,top-12,'JUST IN TIME  +'+P.jitBonus,INK,0.1);
+  if(m.isNew)S.fx.push({type:'burst',x:cx,y:cy,t:0,parts:Array.from({length:26},(_,i)=>({a:i/26*TAU+Math.random()*0.2,s:50+Math.random()*50}))});
+  comp.forEach(a=>a.done=true);S.forming.push({atoms:comp,m,t:0});
+}
+function snapshotShape(atoms){const idx=new Map(atoms.map((a,i)=>[a.id,i]));const b=[];
+  for(const a of atoms)for(const[id,o]of a.nb)if(a.id<id&&idx.has(id))b.push([idx.get(a.id),idx.get(id),o]);
+  return{at:atoms.map(a=>({el:a.el,x:a.x,y:a.y})),b}}
+// small structure drawing for the lists
+function thumb(sh,col){
+  const tw=88,th=60,d=2,c=document.createElement('canvas');c.width=tw*d;c.height=th*d;const g=c.getContext('2d');g.scale(d,d);
+  const xs=sh.at.map(a=>a.x),ys=sh.at.map(a=>a.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min(0.5,(tw-16)/Math.max(1,x1-x0),(th-14)/Math.max(1,y1-y0)),ox=tw/2-(x0+x1)/2*k,oy=th/2-(y0+y1)/2*k;
+  const fs=Math.max(6.5,Math.min(13,25*k*1.15)),cut=fs*0.62;
+  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1.2;g.lineCap='round';
+  for(const[i,j,o]of sh.b){const a=sh.at[i],b=sh.at[j];const ax=a.x*k+ox,ay=a.y*k+oy,bx2=b.x*k+ox,by=b.y*k+oy;
+    const dx=bx2-ax,dy=by-ay,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,s=Math.min(cut,L/3),sp=Math.max(1.6,fs*0.22);
+    const offs=o===1?[0]:o===2?[-sp/2,sp/2]:[-sp,0,sp];
+    for(const f of offs){g.beginPath();g.moveTo(ax+ux*s+nx*f,ay+uy*s+ny*f);g.lineTo(bx2-ux*s+nx*f,by-uy*s+ny*f);g.stroke()}}
+  g.font=`500 ${fs}px Figtree, system-ui, sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  for(const a of sh.at)g.fillText(a.el,a.x*k+ox,a.y*k+oy+0.5);
+  return c.toDataURL();
+}
+function listAnchor(){const r=$('mols').getBoundingClientRect();return{x:r.left+44,y:r.top+30}}
+function dissolve(f){
+  const sh=snapshotShape(f.atoms);f.m.img=thumb(sh,DEEP);
+  const fm=new Map(f.atoms.map(a=>[a.id,a]));f.atoms.forEach(a=>a.fade=fm);removeAtoms(f.atoms);
+  S.dissolve.push({atoms:f.atoms,t:0});
+  const tg=listAnchor();let latest=0;
+  for(const a of f.atoms)for(let i=0;i<9;i++){const delay=Math.random()*0.25,dur=0.75+Math.random()*0.45;latest=Math.max(latest,delay+dur);
+    const sx=a.x+(Math.random()-0.5)*26,sy=a.y+(Math.random()-0.5)*26;
+    S.parts.push({x0:sx,y0:sy,cx:(sx+tg.x)/2+(Math.random()-0.5)*160,cy:Math.min(sy,tg.y)-40-Math.random()*120,tx:tg.x+(Math.random()-0.5)*30,ty:tg.y+(Math.random()-0.5)*16,t:-delay,dur,r:1.2+Math.random()*1.6})}
+  const game=S;setTimeout(()=>{if(S===game)addEntry(f.m)},reduce?0:650);
+}
+function addEntry(m){
+  const el=document.createElement('div');el.className='mol glow';
+  el.innerHTML=`<img alt="" src="${m.img}"><span class="nm">${esc((m.known?m.name:'unknown molecule').toUpperCase())}${m.isNew?' <i>NEW</i>':''}</span><b>+${m.pts}</b>`;
+  $('mols').prepend(el);while($('mols').children.length>40)$('mols').lastChild.remove();
+}
+
+// ---------- explosion and end ----------
+function explode(a){
+  S.running=false;S.over=true;
+  S.ending={x:a.x,y:a.y,el:a.el,t:0,hit:new Set()};
+  pop(a.x,a.y-40,'A RADICAL EXPLODED',RED);
+  drag=null;
+}
+function showEnd(){
+  const e=S.ending;
+  const groups=new Map();for(const m of S.built){if(!groups.has(m.key))groups.set(m.key,{...m,n:0,sum:0});const g=groups.get(m.key);g.n++;g.sum+=m.pts}
+  const rows=[...groups.values()].sort((p,q)=>q.sum-p.sum).map(m=>`<li><img alt="" src="${m.img||''}"><div><span class="nm">${esc((m.known?m.name:'unknown molecule').toUpperCase())}${m.n>1?` <span class="x">×${m.n}</span>`:''}${m.known?'':' <i>NOT IN OUR LIST</i>'}</span><span class="fm">${esc(m.formula)}${m.known?'':' · '+esc(m.smiles)}</span></div><b>+${m.sum}</b><a href="${esc(lookup(m))}" target="_blank" rel="noopener">Look up</a></li>`).join('');
+  $('endWhy').textContent=`A RADICAL ON ${e.el} EXPLODED`;
+  $('endScore').textContent=Math.round(S.score);
+  $('endStats').textContent=`${S.built.length} molecule${S.built.length===1?'':'s'} · ${groups.size} different · ${fmtT(S.t)} · level ${S.stage}`;
+  $('endList').innerHTML=rows||'<li class="none">No molecules this time.</li>';
+  $('end').hidden=false;$('list').classList.add('gone');$('hud').classList.add('gone');
+  requestAnimationFrame(()=>$('end').classList.add('in'));$('again').focus({preventScroll:true});
+}
+// known molecules open their PubChem page by name; unknown ones search PubChem by structure (SMILES)
+const lookup=m=>m.known?'https://pubchem.ncbi.nlm.nih.gov/compound/'+encodeURIComponent(m.name):'https://pubchem.ncbi.nlm.nih.gov/#query='+encodeURIComponent(m.smiles);
+
+// ---------- loop ----------
+function tick(dt){
+  S.t+=dt;
+  const st=stageAt(S.t);
+  if(st!==S.stage){S.stage=st;stageStart(st);levelMsg(st)}
+  S.nextSpawn-=dt;if(S.nextSpawn<=0){spawnRandom();S.interval=Math.max(P.spawnMin,S.interval*P.spawnDecay);S.nextSpawn=gap()}
+  for(const a of S.atoms){if(a.done)continue;a.timers=a.timers.map(t=>t-dt);if(a.timers.some(t=>t<=0)){explode(a);return}}
+}
+let lvlT=0;
+function levelMsg(st){const nw=newAtoms(st);
+  $('level').innerHTML=`<span class="ln">LEVEL ${st}</span><span class="lt">${esc(TITLES[st]||'')}</span>${nw.length?`<span class="la">NEW ATOMS: <b>${esc(nw.join(', '))}</b></span>`:''}`;
+  $('level').classList.add('on');clearTimeout(lvlT);lvlT=setTimeout(()=>$('level').classList.remove('on'),3200)}
+
+function ringThrough(i,j,k){ // smallest ring containing j-i-k: path j..k avoiding i, up to 10 atoms
+  const d=new Map([[j,0]]),par=new Map(),q=[j];
+  while(q.length){const u=q.shift();if(d.get(u)>=9)continue;
+    for(const v of S.byId.get(u).nb.keys()){if(v===i||d.has(v))continue;d.set(v,d.get(u)+1);par.set(v,u);
+      if(v===k){const path=[i,k];let x=k;while(x!==j){x=par.get(x);path.push(x)}ringThrough.path=path;return d.get(v)+2}q.push(v)}}
+  return 0}
+function structure(){ // per frame: target angles for each atom's consecutive neighbour gaps
+  const comp=new Map();let c=0;
+  // smallest rings (one per bond, duplicates removed), in cyclic order
+  const seen=new Set();S.rings=[];
+  for(const a of S.atoms)for(const id of a.nb.keys()){if(a.id>id)continue;
+    const b=S.byId.get(id);for(const x of b.nb.keys()){if(x===a.id)continue;const r=ringThrough(id,a.id,x);if(!r)continue;
+      const key=ringThrough.path.slice().sort((p,q)=>p-q).join(',');if(!seen.has(key)){seen.add(key);S.rings.push(ringThrough.path.map(i=>S.byId.get(i)))}}}
+  for(const a of S.atoms)if(!comp.has(a.id)){c++;for(const x of component(a))comp.set(x.id,c)}
+  for(const a of S.atoms){a.comp=comp.get(a.id);a.gaps=null;
+    const nb=[...a.nb.keys()].map(id=>S.byId.get(id));if(nb.length<2)continue;
+    nb.sort((p,q)=>Math.atan2(p.y-a.y,p.x-a.x)-Math.atan2(q.y-a.y,q.x-a.x));
+    const m=nb.length,ring=[],w=[];let fixed=0,ws=0;
+    const ang=nb.map(b=>Math.atan2(b.y-a.y,b.x-a.x)),gap=k=>{let g=ang[(k+1)%m]-ang[k];if(g<=0)g+=TAU;return g};
+    for(let k=0;k<m;k++){ring[k]=0;w[k]=1}
+    if(m===2){const r=ringThrough(a.id,nb[0].id,nb[1].id);if(r){
+      // the ring's inside is the gap that faces the ring's centre
+      const pts=ringThrough.path.map(id=>S.byId.get(id));const cx=pts.reduce((s,b)=>s+b.x,0)/pts.length,cy=pts.reduce((s,b)=>s+b.y,0)/pts.length;
+      let toC=Math.atan2(cy-a.y,cx-a.x)-ang[0];while(toC<0)toC+=TAU;while(toC>=TAU)toC-=TAU;const inner=toC<gap(0)?0:1;ring[inner]=(r-2)*Math.PI/r;ring[1-inner]=TAU-ring[inner];fixed=TAU}}
+    else for(let k=0;k<m;k++){const r=ringThrough(a.id,nb[k].id,nb[(k+1)%m].id);if(r){ring[k]=(r-2)*Math.PI/r;fixed+=ring[k]}}
+    // lone pairs and free electrons as extra "domains" that sit in the widest gaps
+    let extra=P.shape==='bonds'||fixed>=TAU-1e-6?0:(EL[a.el].ve-EL[a.el].v)/2+free(a);const D=m+extra;
+    if(extra>0){let best=-1,bv=-1;for(let k=0;k<m;k++)if(!ring[k]&&gap(k)>bv){bv=gap(k);best=k}if(best<0)extra=0;else w[best]+=extra} // all lone pairs share the widest gap
+    let tg=[];
+    if(P.shape==='real'&&extra>0){ // textbook angles: 4 domains -> 109.5° minus 2.5° per lone pair (NH3 107°, H2O 104.5°)
+      const bondA=(D>=4?109.5-2.5*extra:D===3?120:180)*Math.PI/180;
+      let used=fixed,open=0;for(let k=0;k<m;k++){if(ring[k])continue;if(w[k]===1){tg[k]=bondA;used+=bondA}else open+=w[k]-1}
+      for(let k=0;k<m;k++)if(!ring[k]&&w[k]>1)tg[k]=Math.max(bondA,(TAU-used)*(w[k]-1)/open);
+    }else{for(let k=0;k<m;k++)if(!ring[k])ws+=w[k];for(let k=0;k<m;k++)if(!ring[k])tg[k]=Math.max(0,TAU-fixed)*w[k]/(ws||1)}
+    a.gaps=nb.map((b,k)=>[b,nb[(k+1)%m],ring[k]||tg[k]]);
+    // with 4 bonds, keep the two non-H partners opposite each other, so chains run straight instead of curling up
+    const heavy=nb.filter(b=>b.el!=='H');a.opp=m===4&&heavy.length===2&&!fixed?heavy:null;
+  }
+}
+function physics(dt){
+  const A=S.atoms,L=P.bondLength;
+  for(const a of A){a.fx=0;a.fy=0}
+  if(P.springs){
+    for(const a of A)for(const[id,o]of a.nb){if(a.id>id)continue;const b=S.byId.get(id);
+      const k=P.bondStiff*(a.done?P.formBoost:1);const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-L)*k;a.fx+=f*dx/d;a.fy+=f*dy/d;b.fx-=f*dx/d;b.fy-=f*dy/d}
+    for(const a of A){if(!a.gaps)continue;const k=P.angleStiff*(a.done?P.formBoost:1)*L;
+      for(const[j,n,target]of a.gaps){
+        const aj=Math.atan2(j.y-a.y,j.x-a.x),an=Math.atan2(n.y-a.y,n.x-a.x);let g=an-aj;if(g<=0)g+=TAU;
+        const e=Math.max(-1.5,Math.min(1.5,target-g))*k; // >0: open the gap
+        for(const[b,sg]of[[n,1],[j,-1]]){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;const tx=-dy/d*sg*e/2,ty=dx/d*sg*e/2;
+          b.fx+=tx;b.fy+=ty;a.fx-=tx;a.fy-=ty}}}
+  }
+  if(P.springs){
+    for(const a of A){if(!a.opp)continue;const[j,n]=a.opp;const k=P.angleStiff*(a.done?P.formBoost:1)*L*0.5;
+      let g=Math.atan2(n.y-a.y,n.x-a.x)-Math.atan2(j.y-a.y,j.x-a.x);while(g<=-Math.PI)g+=TAU;while(g>Math.PI)g-=TAU;
+      const e=(Math.PI-Math.abs(g))*Math.sign(g||1)*k; // rotate n and j apart until 180°
+      for(const[b,sg]of[[n,1],[j,-1]]){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;const tx=-dy/d*sg*e/2,ty=dx/d*sg*e/2;b.fx+=tx;b.fy+=ty;a.fx-=tx;a.fy-=ty}}
+    // rings pull towards a regular polygon (triangle, square, pentagon ...) fitted to where they are now
+    for(const ring of S.rings){const n=ring.length,R0=L/(2*Math.sin(Math.PI/n)),k=P.ringStiff*(ring[0].done?P.formBoost:1);
+      const cx=ring.reduce((s,b)=>s+b.x,0)/n,cy=ring.reduce((s,b)=>s+b.y,0)/n;
+      let area=0;for(let q=0;q<n;q++){const p1=ring[q],p2=ring[(q+1)%n];area+=p1.x*p2.y-p2.x*p1.y}const dir=area>=0?1:-1;
+      let sx=0,sy=0;for(let q=0;q<n;q++){const t=Math.atan2(ring[q].y-cy,ring[q].x-cx)-dir*TAU*q/n;sx+=Math.cos(t);sy+=Math.sin(t)}const t0=Math.atan2(sy,sx);
+      for(let q=0;q<n;q++){const b=ring[q],t=t0+dir*TAU*q/n;b.fx+=(cx+R0*Math.cos(t)-b.x)*k;b.fy+=(cy+R0*Math.sin(t)-b.y)*k;
+        // atoms hanging off the ring point outwards
+        const ext=[...b.nb.keys()].map(id=>S.byId.get(id)).filter(x=>!S.rings.some(r=>r.includes(b)&&r.includes(x)));
+        const ox=b.x-cx,oy=b.y-cy,ol=Math.hypot(ox,oy)||1;
+        for(const x of ext){if(ext.length===1){x.fx+=(b.x+ox/ol*L-x.x)*k;x.fy+=(b.y+oy/ol*L-x.y)*k}
+          else{const dt=((x.x-b.x)*ox+(x.y-b.y)*oy)/ol;if(dt<L*0.3){x.fx+=ox/ol*k*L*0.5;x.fy+=oy/ol*k*L*0.5}}}}}
+    // fused rings: the two rings sit on opposite sides of the bond they share
+    for(let i=0;i<S.rings.length;i++)for(let j=i+1;j<S.rings.length;j++){const r1=S.rings[i],r2=S.rings[j];const sh=r1.filter(x=>r2.includes(x));if(sh.length!==2)continue;
+      const[a,b]=sh,nx=-(b.y-a.y),ny=b.x-a.x,nl=Math.hypot(nx,ny)||1;
+      const side=r=>{const o=r.filter(x=>x!==a&&x!==b);return o.reduce((s,x)=>s+((x.x-a.x)*nx+(x.y-a.y)*ny)/nl,0)/o.length};
+      const s1=side(r1),s2=side(r2);if(s1*s2<0)continue;const k=P.ringStiff*L*0.5,sg=s1>=s2?1:-1;
+      for(const x of r1)if(x!==a&&x!==b){x.fx+=nx/nl*k*sg;x.fy+=ny/nl*k*sg}for(const x of r2)if(x!==a&&x!==b){x.fx-=nx/nl*k*sg;x.fy-=ny/nl*k*sg}}
+    // untangle: two crossing bonds in one molecule push apart
+    const bl=[];for(const a of A)for(const id of a.nb.keys())if(a.id<id)bl.push([a,S.byId.get(id)]);
+    const X=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);
+    for(let i=0;i<bl.length;i++)for(let j=i+1;j<bl.length;j++){const[a,b]=bl[i],[c,d]=bl[j];
+      if(a.comp!==c.comp||a===c||a===d||b===c||b===d)continue;
+      if(X(a,b,c)*X(a,b,d)<0&&X(c,d,a)*X(c,d,b)<0){let ux=(a.x+b.x-c.x-d.x)/2,uy=(a.y+b.y-c.y-d.y)/2,u=Math.hypot(ux,uy);if(u<1){ux=Math.random()-0.5;uy=Math.random()-0.5;u=Math.hypot(ux,uy)}
+        const f=P.untangle*L/u;for(const x of[a,b]){x.fx+=ux*f;x.fy+=uy*f}for(const x of[c,d]){x.fx-=ux*f;x.fy-=uy*f}}}
+  }
+  for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+    const lim=a.nb.has(b.id)?0:(P.springs&&a.comp===b.comp?L*P.innerSpace:P.outerSpace);
+    if(d<lim){const f=(lim-d)*12;a.fx-=f*dx/d;a.fy-=f*dy/d;b.fx+=f*dx/d;b.fy+=f*dy/d}}
+  // separate molecules don't overlap: each is a circle that pushes the others away
+  const groups=new Map();for(const a of A){if(!groups.has(a.comp))groups.set(a.comp,[]);groups.get(a.comp).push(a)}
+  const circ=[...groups.values()].filter(g=>g.length>1).map(g=>{const cx=g.reduce((s,a)=>s+a.x,0)/g.length,cy=g.reduce((s,a)=>s+a.y,0)/g.length;
+    return{g,cx,cy,r:Math.max(...g.map(a=>Math.hypot(a.x-cx,a.y-cy)))+P.outerSpace*0.5}});
+  for(const c of circ)for(const a of A){if(a.comp===c.g[0].comp)continue;const dx=a.x-c.cx,dy=a.y-c.cy,d=Math.hypot(dx,dy)||1,ov=c.r+P.outerSpace*0.3-d;
+    if(ov>0){const f=ov*8;a.fx+=dx/d*f;a.fy+=dy/d*f;for(const b of c.g){b.fx-=dx/d*f/c.g.length;b.fy-=dy/d*f/c.g.length}}}
+  const damp=Math.exp(-P.friction*(1)*dt);
+  for(const a of A){if(drag&&drag.mode==='move'&&drag.a===a)continue;const dd=a.done?Math.exp(-P.friction*2*dt):damp;
+    a.vx=(a.vx+a.fx*dt)*dd;a.vy=(a.vy+a.fy*dt)*dd;
+    a.x=Math.min(PW-24,Math.max(30,a.x+a.vx*dt));a.y=Math.min(H-30,Math.max(30,a.y+a.vy*dt))}
+}
+
+
+let last=performance.now();
+function frame(now){
+  const raw=Math.min(0.05,(now-last)/1000);last=now;
+  const E=S.ending;if(E)E.t+=raw;
+  const slow=E?Math.max(0,1-E.t/1.2):1;
+  if(S.running&&!S.paused)tick(raw*P.speed);
+  const live=!S.paused;
+  if(live){structure();for(let k=0;k<4;k++)physics(raw/4*slow)}
+  if(live){
+    for(const w of S.wobble)w.t+=raw;for(const w of S.wobble.filter(w=>w.t>=0.38))fallApart(w);S.wobble=S.wobble.filter(w=>w.t<0.38);
+    for(const f of S.forming)f.t+=raw;
+    for(const f of S.forming.filter(f=>f.t>=P.formTime))dissolve(f);
+    S.forming=S.forming.filter(f=>f.t<P.formTime);
+    for(const f of S.dissolve)f.t+=raw;S.dissolve=S.dissolve.filter(f=>f.t<0.35);
+    for(const p of S.parts)p.t+=raw;S.parts=S.parts.filter(p=>p.t<p.dur);
+    for(const f of S.fx)f.t+=raw;S.fx=S.fx.filter(f=>f.t<1);
+    for(const r of S.ripples)r.t+=raw;S.ripples=S.ripples.filter(r=>r.t<0.5);
+    for(const p of S.pops)p.t+=raw;S.pops=S.pops.filter(p=>p.t<1.8);
+  }
+  if(E){ // red ring spreads and pushes atoms and specks outward
+    const R=Math.max(0,E.t-0.25)*900;
+    for(const a of S.atoms){const d=Math.hypot(a.x-E.x,a.y-E.y);if(d<R&&!E.hit.has(a.id)){E.hit.add(a.id);const k=260/(1+d/200);a.vx+=(a.x-E.x)/(d||1)*k;a.vy+=(a.y-E.y)/(d||1)*k}}
+    for(const s of specks){if(s.hit)continue;const d=Math.hypot(s.x-E.x,s.y-E.y);if(d<R){s.hit=1;const k=(40+60*s.d)/(1+d/300);s.px+=(s.x-E.x)/(d||1)*k;s.py+=(s.y-E.y)/(d||1)*k}}
+    if(E.t>1.9&&!E.shown){E.shown=true;showEnd()}
+  }
+  requestAnimationFrame(frame); // schedule first, so one bad frame can never stop the game
+  try{drawBg(raw);draw(now/1000);hud(raw)}catch(err){console.error(err)}
+}
+
+// ---------- drawing ----------
+function electrons(a){ // [kind, angle, timer] for lone pairs 'p' and unpaired electrons 'u'
+  const occ=[...a.nb.keys()].map(id=>{const b=S.byId.get(id)||(a.fade&&a.fade.get(id));return b?Math.atan2(b.y-a.y,b.x-a.x):0});
+  const lone=(EL[a.el].ve-EL[a.el].v)/2,un=free(a);const groups=[...Array(un).fill('u'),...Array(lone).fill('p')];
+  const out=[],ang=occ.slice();const ts=a.timers.slice().sort((p,q)=>p-q);let ui=0;
+  for(const gp of groups){let pos;
+    if(!ang.length)pos=-Math.PI/2;
+    else{const s=ang.map(x=>(x+TAU)%TAU).sort((x,y)=>x-y);let bg2=-1;for(let i=0;i<s.length;i++){const nx=i+1<s.length?s[i+1]:s[0]+TAU;if(nx-s[i]>bg2+1e-6){bg2=nx-s[i];pos=s[i]+bg2/2}}}
+    ang.push(pos);out.push([gp,pos,gp==='u'?ts[ui++]:0])}
+  return out;
+}
+const R0=a=>a.el.length>1?22:18;
+function urgentPos(a){const u=electrons(a).filter(e=>e[0]==='u').sort((p,q)=>p[2]-q[2])[0];if(!u)return{x:a.x,y:a.y};const r=R0(a);return{x:a.x+Math.cos(u[1])*r,y:a.y+Math.sin(u[1])*r}}
+function mixHex(c1,c2,k){const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const a=p(c1),b=p(c2);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')})`}
+function glow(x,y,r,col,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col.replace('A',a));g.addColorStop(1,col.replace('A',0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}
+const TEALA='rgba(61,127,134,A)',REDA='rgba(173,74,60,A)',WHITEA='rgba(255,255,255,A)',GREYA='rgba(120,130,126,A)';
+function drawBond(a,b,o,alpha,col){
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,nx=-uy,ny=ux,s=Math.min(17,d/3);
+  const offs=o===1?[0]:o===2?[-3.4,3.4]:[-5.2,0,5.2];
+  ctx.globalAlpha=alpha;ctx.strokeStyle=col||INK;ctx.lineWidth=2.4;ctx.lineCap='round';
+  for(const f of offs){ctx.beginPath();ctx.moveTo(a.x+ux*s+nx*f,a.y+uy*s+ny*f);ctx.lineTo(b.x-ux*s+nx*f,b.y-uy*s+ny*f);ctx.stroke()}
+  ctx.globalAlpha=1;
+}
+function drawAtom(a,alpha,scale,now){
+  const age=now-a.born;let sc=scale||1;
+  if(!scale&&age<0.4){const k=age/0.4;sc=1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2)}
+  let ox=0,oy=0;if(a.wob){ox=Math.sin(now*70+a.id)*2.5;oy=Math.cos(now*63+a.id)*2.5}
+  ctx.save();ctx.translate(a.x+ox,a.y+oy);
+  if(!scale&&age<0.7){ctx.globalAlpha=alpha*(1-age/0.7)*0.5;ctx.strokeStyle=GREY;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,20+age*40,0,TAU);ctx.stroke()}
+  ctx.scale(sc,sc);ctx.globalAlpha=alpha;
+  const r=R0(a),live=!a.done&&!S.over&&!a.wob;
+  const el=electrons(a);
+  // danger halo first, under everything
+  for(const[gp,an,t]of el)if(gp==='u'&&t<=2&&live){const x=Math.cos(an)*r,y=Math.sin(an)*r;const pul=0.75+0.25*Math.sin(now*9);
+    glow(x,y,26,REDA,0.42*pul*alpha);ctx.strokeStyle=RED;ctx.globalAlpha=0.25*alpha;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,13,0,TAU);ctx.stroke();ctx.globalAlpha=alpha}
+  ctx.fillStyle=INK;ctx.font='500 25px Figtree, system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.el,0,1);
+  let minT=Infinity;
+  for(const[gp,an,t]of el){const x=Math.cos(an)*r,y=Math.sin(an)*r;
+    if(gp==='p'){ctx.fillStyle=INK;const px=-Math.sin(an)*3.6,py=Math.cos(an)*3.6;for(const s of[-1,1]){ctx.beginPath();ctx.arc(x+px*s,y+py*s,1.9,0,TAU);ctx.fill()}}
+    else{minT=Math.min(minT,t);const fr=Math.max(0,Math.min(1,t/a.max));
+      ctx.fillStyle=INK;ctx.beginPath();ctx.arc(x,y,2.8,0,TAU);ctx.fill();
+      const k=Math.max(0,Math.min(1,t<=4?1-(t-2)/2:0)),col=k>0?mixHex('#9aa5a1',RED,k):'#9aa5a1';
+      ctx.strokeStyle='rgba(154,165,161,.28)';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,7,0,TAU);ctx.stroke();
+      ctx.strokeStyle=col;ctx.beginPath();ctx.arc(x,y,7,-Math.PI/2,-Math.PI/2+TAU*fr);ctx.stroke()}}
+  if(live&&minT<=2){ctx.fillStyle=RED;ctx.font='700 11px Figtree, system-ui, sans-serif';setLS(ctx,'1.1px');ctx.fillText(Math.max(0,Math.ceil(minT))+' S',0,r+22);setLS(ctx,'0px')}
+  ctx.restore();
+}
+function setLS(c,v){if('letterSpacing'in c)c.letterSpacing=v}
+function draw(now){
+  ctx.clearRect(0,0,W,H);
+  const E=S.ending,fade=E?Math.max(0,1-Math.max(0,E.t-1.1)/0.9):1;
+  ctx.globalAlpha=1;
+  // finished molecules: white bloom, then dissolve
+  for(const f of S.forming){const k=Math.max(0,(f.t-(P.formTime-0.6))/0.6);if(k<=0)continue;
+    const cx=f.atoms.reduce((s,a)=>s+a.x,0)/f.atoms.length,cy=f.atoms.reduce((s,a)=>s+a.y,0)/f.atoms.length,rad=Math.max(...f.atoms.map(a=>Math.hypot(a.x-cx,a.y-cy)))+50;
+    glow(cx,cy,rad*(0.8+0.3*k),WHITEA,0.85*k)}
+  for(const f of S.dissolve){const k=f.t/0.35;
+    for(const a of f.atoms)for(const[id,o]of a.nb){if(a.id>id)continue;const b=f.atoms.find(x=>x.id===id);if(b)drawBond(a,b,o,(1-k)*0.8)}
+    for(const a of f.atoms)drawAtom(a,(1-k)*0.8,1+k*0.15,now)}
+  // bonds
+  ctx.globalAlpha=fade;
+  for(const a of S.atoms)for(const[id,o]of a.nb)if(a.id<id){const b=S.byId.get(id);
+    const wob=a.wob&&Math.sin(now*40)>0;drawBond(a,b,o,fade*(wob?0.5:1),wob?GREY:INK)}
+  for(const r of S.ripples){const k=r.t/0.5;ctx.save();ctx.shadowColor='rgba(61,127,134,.6)';ctx.shadowBlur=10;drawBond(r.a,r.b,1,(1-k)*0.7*fade,TEAL);ctx.restore()}
+  // drag line
+  if(drag&&drag.mode==='bond'&&S.byId.has(drag.a.id)){
+    const p=urgentPos(drag.a),t=pick(mouse.x,mouse.y,drag.a),ok=t&&free(t)>0;
+    const ga=Math.min(1,(now-drag.t0)/0.12),pk=Math.min(1,(now-drag.t0)/0.35);
+    glow(p.x,p.y,16+10*(1-pk),TEALA,0.45*ga);
+    let ex=mouse.x,ey=mouse.y;
+    if(ok){const q=urgentPos(t);ex=q.x;ey=q.y;if(drag.over!==t){drag.over=t;drag.ot=now}const k2=Math.min(1,(now-drag.ot)/0.35);glow(q.x,q.y,16+10*(1-k2),TEALA,0.5)}else drag.over=null;
+    ctx.strokeStyle=TEAL;ctx.lineWidth=1.8;ctx.setLineDash(ok?[]:[5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);
+  }
+  for(const a of S.atoms)drawAtom(a,fade,0,now);
+  ctx.globalAlpha=1;
+  // particles to the list
+  for(const p of S.parts){if(p.t<0)continue;const k=p.t/p.dur,e=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2,u=1-e;
+    const x=u*u*p.x0+2*u*e*p.cx+e*e*p.tx,y=u*u*p.y0+2*u*e*p.cy+e*e*p.ty;
+    ctx.globalAlpha=Math.min(1,k*6)*(1-Math.max(0,k-0.85)/0.15);ctx.fillStyle=TEAL;ctx.beginPath();ctx.arc(x,y,p.r*(1-k*0.3),0,TAU);ctx.fill()}
+  ctx.globalAlpha=1;
+  for(const f of S.fx){const k=f.t;
+    if(f.type==='burst'){ctx.fillStyle=TEAL;for(const p of f.parts){const d=p.s*(1-Math.pow(1-Math.min(1,k/0.7),3));ctx.globalAlpha=Math.max(0,1-k)*0.85;ctx.beginPath();ctx.arc(f.x+Math.cos(p.a)*(40+d),f.y+Math.sin(p.a)*(40+d),1.8,0,TAU);ctx.fill()}
+      ctx.globalAlpha=Math.max(0,0.5-k*0.7);ctx.strokeStyle=TEAL;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(f.x,f.y,40+k*80,0,TAU);ctx.stroke()}
+    if(f.type==='puff'){glow(f.x,f.y,50+k*60,GREYA,0.28*(1-k));ctx.fillStyle='rgba(120,130,126,1)';
+      for(const p of f.parts){const d=p.s*(1-Math.pow(1-k,2));ctx.globalAlpha=0.35*(1-k);ctx.beginPath();ctx.arc(f.x+Math.cos(p.a)*d,f.y+Math.sin(p.a)*d-k*10,p.r*(1+k),0,TAU);ctx.fill()}}}
+  ctx.globalAlpha=1;
+  if(E){const k=E.t;
+    glow(E.x,E.y,30+Math.min(1,k/0.4)*90,REDA,Math.max(0,0.55-Math.max(0,k-0.4)*0.4));
+    const R=Math.max(0,k-0.25)*900;if(R>0){ctx.globalAlpha=Math.max(0,1-R/Math.max(W,H));ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.beginPath();ctx.arc(E.x,E.y,R,0,TAU);ctx.stroke();
+      ctx.lineWidth=14;ctx.globalAlpha*=0.12;ctx.beginPath();ctx.arc(E.x,E.y,Math.max(0,R-8),0,TAU);ctx.stroke()}
+    ctx.globalAlpha=1}
+  // messages
+  ctx.font='700 14px Figtree, system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';setLS(ctx,'1.4px');
+  for(const p of S.pops){if(p.t<0)continue;const k=p.t/1.8;const x=Math.max(140,Math.min(PW-140,p.x));
+    ctx.globalAlpha=Math.min(1,p.t*8)*(1-Math.max(0,k-0.55)/0.45);ctx.shadowColor='rgba(255,255,255,.95)';ctx.shadowBlur=10;ctx.fillStyle=p.color;ctx.fillText(p.text,x,p.y-k*26);ctx.shadowBlur=0}
+  setLS(ctx,'0px');ctx.globalAlpha=1;
+  if(S.paused){ctx.font='700 14px Figtree, system-ui, sans-serif';setLS(ctx,'2.8px');ctx.fillStyle=MUTE;ctx.fillText('PAUSED · SPACE TO GO ON',PW/2,H/2);setLS(ctx,'0px')}
+}
+function hud(dt){if(S.shown!==S.score){S.shown+=(S.score-S.shown)*Math.min(1,dt*8);if(Math.abs(S.score-S.shown)<0.5)S.shown=S.score;$('score').textContent=Math.round(S.shown)}}
+
+// ---------- start ----------
+function start(){reset();S.started=true;S.running=true;S.nextSpawn=0.4;stageStart(1);
+  $('start').hidden=true;$('end').hidden=true;$('end').classList.remove('in');$('list').classList.remove('gone');$('hud').classList.remove('gone');specks.forEach(s=>s.hit=0)}
+$('play').onclick=start;$('again').onclick=start;
+
+// ---------- input ----------
+let drag=null;const mouse={x:0,y:0};
+function pick(x,y,not){let best=null,bd=32;for(const a of S.atoms){if(a===not||a.done||a.wob)continue;const d=Math.hypot(a.x-x,a.y-y);if(d<bd){bd=d;best=a}}return best}
+cv.addEventListener('pointerdown',e=>{mouse.x=e.clientX;mouse.y=e.clientY;if(!S.running||S.paused)return;const a=pick(mouse.x,mouse.y);if(!a)return;
+  drag={a,mode:e.shiftKey||free(a)===0?'move':'bond',t0:performance.now()/1000};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;
+  if(drag&&drag.mode==='move'){drag.a.x=Math.min(PW-20,mouse.x);drag.a.y=mouse.y;drag.a.vx=drag.a.vy=0}
+  cv.style.cursor=drag?(drag.mode==='move'?'grabbing':'crosshair'):(S.running&&pick(mouse.x,mouse.y)?'pointer':'default')});
+const endDrag=()=>{if(drag&&drag.mode==='bond'&&S.running&&!S.paused){const b=pick(mouse.x,mouse.y,drag.a);if(b&&S.byId.has(drag.a.id)&&!drag.a.wob)tryBond(drag.a,b)}drag=null};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',()=>drag=null);
+function setPause(v){if(!S.running)return;S.paused=v;drag=null}
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(S.running)setPause(!S.paused);else if(!$('start').hidden||!$('end').hidden&&S.ending&&S.ending.shown)start()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.running)setPause(true)});
+
+window.game={get state(){return S},tryBond,spawn,start,P};
+reset();resize();
+(document.fonts?document.fonts.load('500 25px Figtree'):Promise.resolve()).catch(()=>{}).finally(()=>requestAnimationFrame(t=>{last=t;frame(t)}));
+}
+</script>
+</body>
+</html>
